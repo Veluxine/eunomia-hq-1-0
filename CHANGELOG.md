@@ -37,6 +37,7 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 - Made the quick switcher work on touch with an explicit close button, safe-area spacing, a landscape height cap, keyboard focus return, and 42 px desktop and 44 px mobile menu rows.
 - Kept mobile source controls at 16 px to avoid Safari zoom and raised small source labels to accessible contrast.
 - Scoped hover states to hover-capable devices and added a brief active-marker transition for workspace navigation.
+- Replaced the sidebar E tile with a smoothed, transparent OSL logo asset and centered Eunomia wordmark beneath it.
 
 ### Source scope update
 
