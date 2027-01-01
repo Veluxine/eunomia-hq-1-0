@@ -6,7 +6,7 @@
   "workers_dev": true,
   "vars": {
     "ACCESS_TEAM_DOMAIN": "https://eunomiasanctuary.cloudflareaccess.com",
-    "ACCESS_AUD": ""
+    "ACCESS_AUD": "36c75176311023d06c76cff2d9dc697b7248fcb385f9662015df8d523441247a"
   },
   "assets": {
     "directory": "./public",
