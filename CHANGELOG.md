@@ -38,6 +38,7 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 - Kept mobile source controls at 16 px to avoid Safari zoom and raised small source labels to accessible contrast.
 - Scoped hover states to hover-capable devices and added a brief active-marker transition for workspace navigation.
 - Replaced the sidebar E tile with a smoothed, transparent OSL logo asset and centered Eunomia wordmark beneath it.
+- Fixed the compact rail wordmark clipping and added a smooth move into the expanded brand layout on hover/focus.
 
 ### Source scope update
 

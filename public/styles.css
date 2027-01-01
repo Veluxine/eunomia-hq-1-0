@@ -81,6 +81,21 @@ body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{fo
 .brand-copy b{font-size:11px;letter-spacing:.35px}
 .brand-copy small{font-size:7px;letter-spacing:.75px;margin-top:2px;white-space:nowrap}
 
+/* Compact identity settles under the mark; the wordmark glides beside it on rail expansion. */
+.brand{position:relative;display:block;height:58px;padding:0;margin:1px 0 20px;overflow:visible}
+.brand-logo{position:absolute;top:0;left:50%;width:min(100%,58px);max-height:28px;transform:translateX(-50%);transition:left 230ms var(--ease-spring),top 230ms var(--ease-spring),width 230ms var(--ease-spring),transform 230ms var(--ease-spring)}
+.brand-copy{position:absolute;top:27px;left:0;width:100%!important;opacity:1!important;overflow:visible!important;transform:translateY(0)!important;text-align:center;transition:top 230ms var(--ease-spring),left 230ms var(--ease-spring),width 230ms var(--ease-spring),text-align 230ms var(--ease-out)!important}
+.brand-copy b{font-size:10px;letter-spacing:.2px;white-space:nowrap}
+@media(min-width:701px){
+  .sidebar:hover .brand-logo,.sidebar:focus-within .brand-logo{left:8px;top:2px;width:74px;transform:none}
+  .sidebar:hover .brand-copy,.sidebar:focus-within .brand-copy{left:92px;top:9px;width:140px!important;text-align:left}
+}
+@media(max-width:700px){
+  .brand{display:flex;height:auto;min-height:48px;align-items:center;justify-content:flex-start;gap:12px;margin:0 0 10px;padding:0}
+  .brand-logo{position:static;width:min(72px,22vw);max-height:32px;transform:none}
+  .brand-copy{position:static;width:auto!important;text-align:left;transition:none!important}
+}
+
 /* Eunomia rail: compact by default, glides open on pointer or keyboard focus. */
 @media(min-width:701px){
   .sidebar{width:78px;padding:24px 10px 15px;overflow:hidden;transition:width 230ms var(--ease-spring),padding 230ms var(--ease-spring)}
