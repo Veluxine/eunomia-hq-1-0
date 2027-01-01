@@ -122,3 +122,22 @@ body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{fo
 @media(min-width:701px) and (max-width:1050px){.sidebar:hover,.sidebar:focus-within{width:230px}.sidebar:hover+.main,.sidebar:focus-within+.main{margin-left:230px}}
 @media(max-width:700px){.sidebar,.sidebar:hover,.sidebar:focus-within{width:auto;padding:10px 12px;overflow:visible;transition:none}.sidebar .brand>span:last-child,.sidebar .side-label,.sidebar .sidebar-bottom,.sidebar .version{opacity:1;pointer-events:auto;transform:none}.sidebar .nav-item{display:block;min-width:auto;width:auto;overflow:visible;font-size:12px;padding:0 11px}.sidebar .nav-item i{display:none}.sidebar .nav-group-label{height:auto}}
 @media(prefers-reduced-motion:reduce){@media(min-width:701px){.sidebar,.brand,.brand>span:last-child,.side-label,.sidebar-bottom,.version,.nav-item,.nav-item i,.main{transition:none!important}}}
+
+/* DOMO can be viewed here when its own sign-in and framing rules permit it. */
+.domo-preview-card{margin-bottom:14px}
+.domo-preview-controls{display:flex;gap:9px;align-items:center}
+.domo-preview-controls select{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);font:500 11px Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.domo-preview-controls button:disabled{opacity:.45;cursor:not-allowed}
+.domo-layer{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:#17262e65;opacity:0;visibility:hidden;transition:opacity 160ms var(--ease-out),visibility 160ms}
+.domo-layer.open{opacity:1;visibility:visible}
+.domo-window{display:flex;flex-direction:column;width:min(1100px,100%);height:min(82vh,860px);height:min(82dvh,860px);min-height:360px;background:#fff;border:1px solid #dce8ec;border-radius:18px;box-shadow:0 30px 90px #10273352;overflow:hidden;transform:translateY(8px) scale(.99);transition:transform 180ms var(--ease-spring)}
+.domo-layer.open .domo-window{transform:translateY(0) scale(1)}
+.domo-window-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.domo-window-head small{display:block;color:#08768a;font-size:9px;font-weight:700;letter-spacing:1px}
+.domo-window-head h2{margin:3px 0 0;font-size:15px}
+.domo-window-actions{display:flex;align-items:center;gap:8px;flex:none}
+.domo-window-note{margin:0;padding:8px 16px;color:#5f6e77;background:#f7fafb;font-size:10px;line-height:1.4}
+.domo-window iframe{display:block;width:100%;flex:1 1 auto;min-height:0;border:0;background:#fff}
+body.domo-open{overflow:hidden}
+@media(max-width:700px){.domo-layer{padding:6px}.domo-window{height:calc(100dvh - 12px);min-height:0;border-radius:13px}.domo-window-head{padding:10px}.domo-window-head h2{font-size:12px}.domo-window-actions .link-btn{font-size:9px;padding:6px}.domo-window-note{padding:7px 10px}.domo-preview-controls{flex-wrap:wrap}.domo-preview-controls select{width:100%;flex:auto;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.domo-layer,.domo-window{transition:none}}

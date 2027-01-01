@@ -40,6 +40,7 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 - Replaced the sidebar E tile with a smoothed, transparent OSL logo asset and centered Eunomia wordmark beneath it.
 - Fixed the compact rail wordmark clipping and added a smooth move into the expanded brand layout on hover/focus.
 - Added a Sources & Setup action to open the saved DOMO tenant for manual sign-in in the user's browser.
+- Added an experimental in-HQ DOMO report window for saved links, with a direct DOMO fallback when sign-in or framing is blocked.
 
 ### Source scope update
 
