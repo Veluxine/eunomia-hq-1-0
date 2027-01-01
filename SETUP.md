@@ -2,7 +2,7 @@
 
 ## Links to provide
 
-For each report below, provide its **full URL from the new district's DOMO tenant** (page/card/report link), and confirm the tenant login already has permission to view and export it. Paste links in the portal's Sources & Setup view; they stay in browser-local storage. Do not send passwords, cookies, API tokens, or customer/order-level data.
+For each report below, provide its **full URL from the new district's DOMO tenant** (page/card/report link), and confirm the tenant login already has permission to view and export it. Links auto-save in Sources & Setup. Until the Cloudflare storage steps below are complete, they stay in the browser where they were entered. Do not send passwords, cookies, API tokens, or customer/order-level data.
 
 | # | Exact source report | What the portal needs | Destination |
 |---:|---|---|---|
@@ -33,16 +33,27 @@ Eunomia • HQ 1.0 is currently a separate web project from the Eunomia Automati
 
 On the Cloudflare screen shown, choose **Create app** when the project is ready to deploy. **Add a domain** only connects a custom web address to an existing deployment, so it comes later and is optional. Cloudflare currently recommends Workers with Static Assets for new static sites; this portal will also need Worker-side authentication and protected data/API routes before it can serve real district data. Follow the in-app Launch checklist and choose a Worker + Static Assets project when Cloudflare asks for a project type. Keep real data out until anonymous direct requests to every page/data/API route are denied.
 
+## Cloudflare source-link storage
+
+Cloudflare hosting alone serves the portal files; it does not save portal settings. The project now includes a Worker API that stores the eight source URLs in a dedicated Workers KV namespace. The API is disabled until both the KV binding and Cloudflare Access values are configured. The browser still keeps a local copy while this is unfinished.
+
+1. **Protect the Worker.** In Cloudflare, open **Workers & Pages → eunomia-hq → Access → Protect this Worker behind Access**. Protect **All traffic**. Add an allow policy for the email address that should manage the portal. The app will redirect visitors through Access sign-in.
+2. **Create the private storage.** In **Workers & Pages → Storage & databases → KV**, create a namespace named `eunomia-hq-source-links`. Copy its namespace ID.
+3. **Copy the Access values.** In **Zero Trust → Access controls → Applications**, open the Access application for this Worker. Copy its **Application Audience (AUD) Tag**. The team domain is the `https://<team-name>.cloudflareaccess.com` address for this Cloudflare Zero Trust account.
+4. **Send the three non-secret values here:** the KV namespace ID, the team domain, and the AUD tag. I’ll add them to `wrangler.jsonc`, push the Worker changes, and verify Cloudflare sync. Do not send an API token, password, cookie, or private key.
+
+After deployment, source links will load from Cloudflare and sync across devices that sign in through the same Access application. A saved report URL still does not grant DOMO access or import its data. This Worker verifies the Access JWT signature, issuer, audience, and expiration before reading or writing the KV value.
+
 ### Connect this project to your Cloudflare account through Wrangler
 
-The project now contains `wrangler.jsonc`, naming a Worker `eunomia-hq` and serving only `public/`. To authorize your local Mac without sending an API token in chat:
+The project contains `wrangler.jsonc`, naming a Worker `eunomia-hq`, serving `public/`, and routing `/api/*` to `src/worker.js`. The API returns an unavailable response until the KV binding and Access values above are present. To authorize a local deploy from Terminal without sending an API token in chat:
 
 1. Open Terminal and change to this project folder.
 2. Run `npx wrangler login` and complete Cloudflare's browser sign-in yourself.
 3. Run `npx wrangler whoami` and check that it names the intended account.
 4. Tell me Wrangler is connected. I can then continue changing these source files and deploy when you request it.
 
-To deploy the current preview, the command is `npx wrangler deploy`. This deploys a public static preview to the `eunomia-hq.<your-account-subdomain>.workers.dev` address. Do not use that preview for real district data; authentication, protected data routes and the approved connector are not implemented yet. A GitHub connection is optional and only needed if you want Cloudflare to automatically deploy every push.
+The GitHub connection can deploy commits automatically. Do not use the site with real district data until Cloudflare Access is protecting the Worker and the approved data connector is implemented.
 
 ### Pick or change the `workers.dev` address
 
@@ -70,6 +81,6 @@ For Store / Postpaid by Store, Today values must be stable across repeat reads; 
 
 ## Current limitations
 
-This is a static local UI shell. It opens configured source links but does not authenticate, export, scrape, ingest, validate, or publish DOMO data. Its localStorage values are not a shared configuration and should be re-entered on another browser. Production use requires the authorized connector, district-specific schema mapping, local private snapshot storage, server-side access control for the whole portal and data/API routes, and validation against a synthetic fixture plus a separately reconciled approved snapshot.
+The portal auto-saves links locally and includes a Cloudflare Worker API for shared storage. Cross-device sync stays unavailable until the dedicated KV namespace and Access settings are configured. The portal still does not authenticate to DOMO, export, scrape, ingest, validate, or publish DOMO data. Production use requires the authorized connector, district-specific schema mapping, protected storage, server-side access control for the whole portal and data/API routes, and validation against a synthetic fixture plus a separately reconciled approved snapshot.
 
 The implementation guide mentions a separate Momentum dashboard source package (dashboard/, reader/, publisher/, employee-hub/). That code was not included in the provided workspace attachments, so none of its data pipeline or authentication behavior has been copied into this app.

@@ -43,3 +43,10 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 - Removed Leadership Table and Learning by Employee from the report inventory and portal views.
 - Removed the now-empty Operations & Readiness navigation item.
 - Updated the setup guide and example configuration to list the remaining eight report sources.
+
+### Source-link persistence
+
+- Source links now auto-save as each URL is pasted or its field is left, and the UI shows whether a link is local or synced.
+- Added a Cloudflare Worker API with Workers KV storage and Cloudflare Access JWT verification.
+- Cloudflare sync remains fail-closed until the KV namespace ID, Access team domain, and application AUD tag are configured.
+- Updated the owner setup guide with the exact Cloudflare steps and values required for cross-device sync.
