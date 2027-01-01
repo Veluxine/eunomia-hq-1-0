@@ -39,6 +39,7 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 - Scoped hover states to hover-capable devices and added a brief active-marker transition for workspace navigation.
 - Replaced the sidebar E tile with a smoothed, transparent OSL logo asset and centered Eunomia wordmark beneath it.
 - Fixed the compact rail wordmark clipping and added a smooth move into the expanded brand layout on hover/focus.
+- Added a Sources & Setup action to open the saved DOMO tenant for manual sign-in in the user's browser.
 
 ### Source scope update
 

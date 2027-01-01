@@ -86,6 +86,8 @@ body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{fo
 .brand-logo{position:absolute;top:0;left:50%;width:min(100%,58px);max-height:28px;transform:translateX(-50%);transition:left 230ms var(--ease-spring),top 230ms var(--ease-spring),width 230ms var(--ease-spring),transform 230ms var(--ease-spring)}
 .brand-copy{position:absolute;top:27px;left:0;width:100%!important;opacity:1!important;overflow:visible!important;transform:translateY(0)!important;text-align:center;transition:top 230ms var(--ease-spring),left 230ms var(--ease-spring),width 230ms var(--ease-spring),text-align 230ms var(--ease-out)!important}
 .brand-copy b{font-size:10px;letter-spacing:.2px;white-space:nowrap}
+.profile-actions{display:flex;align-items:center;gap:6px}
+@media(max-width:700px){.profile-actions{flex-wrap:wrap;justify-content:flex-end}}
 @media(min-width:701px){
   .sidebar:hover .brand-logo,.sidebar:focus-within .brand-logo{left:8px;top:2px;width:74px;transform:none}
   .sidebar:hover .brand-copy,.sidebar:focus-within .brand-copy{left:92px;top:9px;width:140px!important;text-align:left}
