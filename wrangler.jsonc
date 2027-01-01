@@ -12,5 +12,11 @@
     "directory": "./public",
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SOURCE_LINKS",
+      "id": "1c66c76ce5a24efd962f9397a5948d1b"
+    }
+  ]
 }
