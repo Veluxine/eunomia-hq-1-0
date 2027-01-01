@@ -5,7 +5,7 @@
   "compatibility_date": "2027-01-01",
   "workers_dev": true,
   "vars": {
-    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_TEAM_DOMAIN": "https://eunomiasanctuary.cloudflareaccess.com",
     "ACCESS_AUD": ""
   },
   "assets": {
