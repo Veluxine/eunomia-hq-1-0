@@ -42,7 +42,9 @@ No real DOMO data or live Cloudflare deployment is connected. Browser-rendered t
 
 - Removed Leadership Table and Learning by Employee from the report inventory and portal views.
 - Removed the now-empty Operations & Readiness navigation item.
-- Updated the setup guide and example configuration to list the remaining eight report sources.
+- Updated the setup guide and example configuration to list the seven active report sources; chargeback reporting is paused.
+- Removed the paused chargeback source from the portal; its stored URL is filtered out and cleared from Cloudflare KV on the next authenticated portal load.
+- Updated the setup and overview copy to distinguish synced source URLs from actual imported report data.
 
 ### Source-link persistence
 

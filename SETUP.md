@@ -2,7 +2,7 @@
 
 ## Links to provide
 
-For each report below, provide its **full URL from the new district's DOMO tenant** (page/card/report link), and confirm the tenant login already has permission to view and export it. Links auto-save in Sources & Setup. Until the Cloudflare storage steps below are complete, they stay in the browser where they were entered. Do not send passwords, cookies, API tokens, or customer/order-level data.
+For each active report below, provide its **full URL from the new district's DOMO tenant** (page/card/report link), and confirm the tenant login already has permission to view and export it. Links sync through the configured Cloudflare Worker/KV and Access application. Chargeback is paused for now. Do not send passwords, cookies, API tokens, or customer/order-level data.
 
 | # | Exact source report | What the portal needs | Destination |
 |---:|---|---|---|
@@ -13,7 +13,6 @@ For each report below, provide its **full URL from the new district's DOMO tenan
 | 5 | Hourly dashboard → Sales by Hour | Today, district, exact in-scope store IDs | Sales & MSF Live |
 | 6 | Hourly dashboard → Postpaid by Employee | Today, district, active roster identity coverage | People & Performance |
 | 7 | Hourly dashboard → Prepaid Activations by Employee | Today, district, active roster identity coverage | People & Performance |
-| 8 | Chargeback by Chargeback Date → Postpaid RAW | District and approved carriers; completed-day range; export for aggregate-only processing | Sales Intelligence |
 
 ### In addition to report URLs
 
@@ -35,25 +34,18 @@ On the Cloudflare screen shown, choose **Create app** when the project is ready 
 
 ## Cloudflare source-link storage
 
-Cloudflare hosting alone serves the portal files; it does not save portal settings. The project now includes a Worker API that stores the eight source URLs in a dedicated Workers KV namespace. The API is disabled until both the KV binding and Cloudflare Access values are configured. The browser still keeps a local copy while this is unfinished.
-
-1. **Protect the Worker.** In Cloudflare, open **Workers & Pages → eunomia-hq → Access → Protect this Worker behind Access**. Protect **All traffic**. Add an allow policy for the email address that should manage the portal. The app will redirect visitors through Access sign-in.
-2. **Create the private storage.** In **Workers & Pages → Storage & databases → KV**, create a namespace named `eunomia-hq-source-links`. Copy its namespace ID.
-3. **Copy the Access values.** In **Zero Trust → Access controls → Applications**, open the Access application for this Worker. Copy its **Application Audience (AUD) Tag**. The team domain is the `https://<team-name>.cloudflareaccess.com` address for this Cloudflare Zero Trust account.
-4. **Send the three non-secret values here:** the KV namespace ID, the team domain, and the AUD tag. I’ll add them to `wrangler.jsonc`, push the Worker changes, and verify Cloudflare sync. Do not send an API token, password, cookie, or private key.
-
-After deployment, source links will load from Cloudflare and sync across devices that sign in through the same Access application. A saved report URL still does not grant DOMO access or import its data. This Worker verifies the Access JWT signature, issuer, audience, and expiration before reading or writing the KV value.
+The Worker API is configured with the source-links KV namespace and the Eunomia Zero Trust team domain/AUD. Source URLs sync across devices that sign in through the same Access application. A saved report URL still does not grant DOMO access or import its data. This Worker verifies the Access JWT signature, issuer, audience, and expiration before reading or writing the KV value.
 
 ### Connect this project to your Cloudflare account through Wrangler
 
-The project contains `wrangler.jsonc`, naming a Worker `eunomia-hq`, serving `public/`, and routing `/api/*` to `src/worker.js`. The API returns an unavailable response until the KV binding and Access values above are present. To authorize a local deploy from Terminal without sending an API token in chat:
+The project contains `wrangler.jsonc`, naming a Worker `eunomia-hq`, serving `public/`, and routing `/api/*` to `src/worker.js`. To authorize a local deploy from Terminal without sending an API token in chat:
 
 1. Open Terminal and change to this project folder.
 2. Run `npx wrangler login` and complete Cloudflare's browser sign-in yourself.
 3. Run `npx wrangler whoami` and check that it names the intended account.
 4. Tell me Wrangler is connected. I can then continue changing these source files and deploy when you request it.
 
-The GitHub connection can deploy commits automatically. Do not use the site with real district data until Cloudflare Access is protecting the Worker and the approved data connector is implemented.
+The GitHub connection can deploy commits automatically. The approved DOMO data connector and first verified snapshot are still required before the portal can display real results.
 
 ### Pick or change the `workers.dev` address
 
