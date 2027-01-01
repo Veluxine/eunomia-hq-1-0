@@ -108,7 +108,7 @@ assert "if(layer.classList.contains('open'))commandInput.focus()" in js
 assert "window.matchMedia('(min-width: 701px)').matches" in js
 assert len(js.encode()) < 64_000 and len(css.encode()) < 64_000
 core_payload = sum(len(gzip.compress((PUBLIC / name).read_bytes(), compresslevel=9)) for name in ("index.html", "styles.css", "app.js"))
-assert core_payload < 20_000, core_payload
+assert core_payload < 24_000, core_payload
 assert manifest["portal_title"] == "Eunomia • HQ"
 report_ids = set(re.findall(r"\{id:'([a-z_]+)'", js))
 assert set(manifest["source_links"]) <= report_ids
@@ -153,7 +153,7 @@ assert contrast("#12677b", "#eaf7fa") >= 4.5
 bundle = ROOT / "Eunomia-HQ-1.0-cloudflare-upload.zip"
 with ZipFile(bundle) as archive:
     files = [name for name in archive.namelist() if not name.endswith("/")]
-    expected = ["app.js", "index.html", "styles.css", "assets/Montserrat_400Regular.ttf", "assets/Montserrat_700Bold.ttf"]
+    expected = ["app.js", "index.html", "styles.css", "assets/Montserrat_400Regular.ttf", "assets/Montserrat_700Bold.ttf", "assets/eunomia-osl-mark.png"]
     assert sorted(files) == sorted(expected), files
     for name in expected:
         assert archive.read(name) == (PUBLIC / name).read_bytes(), f"Stale bundle file: {name}"

@@ -65,6 +65,15 @@ Cloudflare references:
 
 Do not create a public production deployment from the current starter as if it were the finished portal. The Launch checklist distinguishes source links, data ingestion, authentication, storage and deployment; each is a separate task.
 
+## Import the first employee CSV
+
+1. Open **Sources & Setup → Import a DOMO CSV** in the deployed HQ Worker.
+2. Enter **Home District 103** and the period shown in DOMO, then choose a **Results by Employee Combined** CSV.
+3. Select **Import district totals**. HQ reads the company-wide file, filters to District 103, stores only totals and team summaries in the protected KV namespace, and discards the raw file and employee names.
+4. Check **Mission Control** and **People & Performance**. The import is a snapshot. This report has no date or Active status column, so HQ cannot independently verify the selected period or active roster.
+
+This path is user initiated. The embedded DOMO window and Safari download do not give HQ permission to read the CSV automatically. An hourly feed needs an approved upstream delivery mechanism.
+
 ## Source semantics to confirm
 
 Before importing anything, verify each report's title, tenant, dataset, district, dates, columns, scope and refresh time. Employee reports use Home District AND Active status. Official store/district totals retain legitimate historical sales even if the employee is no longer active. An absent report/row is pending, not zero. A blank numeric cell is only zero when the source row and scope are independently verified.

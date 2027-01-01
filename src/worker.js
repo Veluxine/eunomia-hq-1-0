@@ -1,4 +1,7 @@
+import { summarizeEmployeeCsv } from './employee-csv.js';
+
 const SOURCE_KEY = 'portal-source-links:v1';
+const EMPLOYEE_KEY = 'employee-summary:v1';
 const SOURCE_IDS = new Set([
   'employee', 'store', 'hourly_drill', 'health', 'hourly_dashboard',
   'postpaid_employee', 'prepaid_employee', 'raw'
@@ -77,10 +80,31 @@ function validLinks(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname !== '/api/source-links') return env.ASSETS.fetch(request);
-    if (!['GET', 'PUT'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!['/api/source-links', '/api/employee-summary'].includes(url.pathname)) return json({ error: 'not_found' }, 404);
+    if (request.method !== 'GET' && !(url.pathname === '/api/source-links' && request.method === 'PUT') && !(url.pathname === '/api/employee-summary' && request.method === 'POST')) return json({ error: 'method_not_allowed' }, 405);
     if (!env.SOURCE_LINKS) return json({ error: 'cloud_storage_not_configured' }, 503);
     if (!await isAuthorized(request, env)) return json({ error: 'cloud_access_required' }, 403);
+
+    if (url.pathname === '/api/employee-summary') {
+      if (request.method === 'GET') return json({ snapshot: await env.SOURCE_LINKS.get(EMPLOYEE_KEY, 'json') });
+      if (request.headers.get('origin') !== url.origin) return json({ error: 'wrong_origin' }, 403);
+      const type = request.headers.get('content-type') || '';
+      if (!type.startsWith('application/json')) return json({ error: 'invalid_content_type' }, 415);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 2_200_000) return json({ error: 'request_too_large' }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: 'invalid_json' }, 400); }
+      if (!body || typeof body.csv !== 'string' || body.csv.length > 2_000_000 || typeof body.district !== 'string' || typeof body.period !== 'string') return json({ error: 'invalid_import' }, 400);
+      if (!env.HQ_DISTRICT_ID || body.district.trim() !== env.HQ_DISTRICT_ID) return json({ error: 'wrong_district' }, 400);
+      let snapshot;
+      try { snapshot = summarizeEmployeeCsv(body.csv, body.district.trim(), body.period.trim()); }
+      catch (error) { return json({ error: error.message || 'invalid_import' }, 400); }
+      await env.SOURCE_LINKS.put(EMPLOYEE_KEY, JSON.stringify(snapshot));
+      return json({ ok: true, snapshot });
+    }
 
     if (request.method === 'GET') {
       const stored = await env.SOURCE_LINKS.get(SOURCE_KEY, 'json');

@@ -1,6 +1,6 @@
 # Eunomia • HQ 1.0
 
-Local web portal starter using the Eunomia Automation 1.0 visual language. The UI is intentionally source-pending until an approved district data path is configured. It does not connect to DOMO or publish data yet.
+Web portal using the Eunomia Automation 1.0 visual language. It accepts a Results by Employee Combined CSV for a district-filtered snapshot. It does not download CSVs from DOMO or refresh automatically.
 
 ## Run the preview
 
@@ -34,11 +34,12 @@ npx wrangler whoami
 - A persistent, plain-language Launch checklist covering project separation, DOMO reports, first-snapshot validation, Cloudflare hosting/security, and final checks.
 - White canvas, native Apple system fonts with Montserrat fallback, 140–160 ms compositor-friendly transitions, system Reduce Motion support, and a keyboard/touch-ready quick switcher with focus return.
 - Scheduling and Mobile Expert Baseline sections omitted as requested.
+- CSV import in Sources & Setup. The Worker filters by exact Home District, stores only aggregate totals and team summaries in protected KV, and discards the CSV and employee names. Mission Control and People & Performance show the imported snapshot with its scope and freshness labels.
 
-Run the lightweight source-level design checks from this folder with `python3 tests/portal_smoke.py`. They check view wiring, local asset references, a sub-20 KB gzip payload for HTML/CSS/JS, reduced-motion hooks, menu accessibility hooks, and muted-text contrast. They are not a browser-rendered visual test; actual device/network load timing is not measured here.
+Run `python3 tests/portal_smoke.py` and `node tests/employee_csv.mjs` to check the design wiring and CSV filtering. These do not measure actual device/network load time.
 
 ## What is needed before it can show live results
 
-Use [SETUP.md](SETUP.md) as the owner handoff. Entering a report URL does not grant access or ingest its data. The guide describes a DOMO reader and local snapshot pipeline, but those source files were not present in this workspace; this starter therefore does not pretend that live data is connected. Next implementation step is the approved read-only connector and verified first snapshot, using the tenant's exact report schema and scope.
+Use [SETUP.md](SETUP.md) as the owner handoff. Entering a report URL does not grant access or ingest its data. In Sources & Setup, a signed-in user can choose a CSV, exact Home District, and report period to import a snapshot. The CSV has no date or Active status column: the period is user supplied, and report rows must not be called active employees. The remaining report views need their own verified schemas and scopes. Automatic refresh requires DOMO or another approved source to deliver new data to HQ.
 
-Do not place credentials, cookies, employee exports, customer/order data, or production snapshots in this project. Source URLs remain browser-local until the protected Cloudflare KV setup in [SETUP.md](SETUP.md#cloudflare-source-link-storage) is complete. Keep real report data out until server-side authentication and an approved hosting audience are in place.
+Do not place credentials, cookies, employee exports, customer/order data, or production snapshots in this project. Source URLs and imported aggregates use the protected Cloudflare KV setup. The raw CSV is processed during upload and is not retained by HQ.

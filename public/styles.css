@@ -125,6 +125,15 @@ body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{fo
 
 /* DOMO can be viewed here when its own sign-in and framing rules permit it. */
 .domo-preview-card{margin-bottom:14px}
+.csv-import-card{margin-bottom:14px}
+.csv-import-fields{display:grid;grid-template-columns:minmax(100px,.55fr) minmax(170px,1fr) minmax(190px,1.3fr) auto;gap:9px;align-items:end;margin-top:14px}
+.csv-import-fields label{display:grid;gap:5px;color:#5f6e77;font-size:10px;font-weight:700}
+.csv-import-fields input{min-width:0;width:100%;height:40px;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);font:500 12px Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.csv-import-fields input[type=file]{padding:8px;font-size:11px}
+.csv-import-fields button{height:40px;white-space:nowrap}
+.csv-import-fields button:disabled{opacity:.45;cursor:wait}
+@media(max-width:900px){.csv-import-fields{grid-template-columns:1fr 1fr}.csv-import-fields label:nth-child(3){grid-column:1/-1}}
+@media(max-width:520px){.csv-import-fields{grid-template-columns:1fr}.csv-import-fields label:nth-child(3){grid-column:auto}.csv-import-fields input{font-size:16px}}
 .domo-preview-controls{display:flex;gap:9px;align-items:center}
 .domo-preview-controls select{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);font:500 11px Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .domo-preview-controls button:disabled{opacity:.45;cursor:not-allowed}
