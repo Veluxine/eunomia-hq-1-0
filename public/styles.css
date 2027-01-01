@@ -2,10 +2,10 @@
 .meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.meta-field{display:grid;gap:6px}.meta-field span{font-size:8px;letter-spacing:.45px;font-weight:700;color:#77868e}.meta-field input{width:100%;min-width:0;font:9px Montserrat;border:1px solid #e1e8eb;border-radius:6px;padding:9px;color:#50616a}.meta-field input:focus{outline:1px solid var(--cyan)}@media(max-width:700px){.meta-grid{grid-template-columns:1fr}}
 .cloud-choice{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid #cceef5;border-left:3px solid var(--cyan);border-radius:12px;padding:16px;margin:0 0 15px;box-shadow:var(--shadow)}.cloud-choice-icon{flex:none;width:34px;height:34px;border-radius:10px;background:#e5f8fc;color:#078da8;display:grid;place-items:center;font-size:17px}.cloud-choice b{font-size:11px}.cloud-choice p{font-size:9px;color:#75838c;line-height:1.7;margin:6px 0}.cloud-choice a{font-size:9px;color:#078da8;font-weight:700;text-decoration:none}.steps{display:grid;gap:12px}.step-card{padding:18px}.step-heading{display:flex;gap:12px;align-items:center}.step-heading .eyebrow{margin:0 0 5px}.step-heading h2{font-size:13px;margin:0}.step-number{width:35px;height:35px;border-radius:11px;background:#e5f8fc;color:#078da8;display:grid;place-items:center;font-weight:700}.step-body{font-size:9px;color:#75838c;line-height:1.7;margin:13px 0}.step-items{display:grid;gap:8px}.check-item{display:flex;align-items:flex-start;gap:9px;border:1px solid #edf1f3;border-radius:8px;padding:9px;color:#56666e;font-size:9px;line-height:1.55;cursor:pointer}.check-item:hover{border-color:#c6eaf1}.check-item input{accent-color:#00a8cb;margin:2px 0 0;flex:none}.check-item input:checked+span{color:#96a1a6;text-decoration:line-through}.step-card{scroll-margin-top:76px}
 /* Fast, restrained interaction layer */
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Montserrat,Arial,sans-serif;--ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.2,.75,.25,1)}
+:root{font-family:Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Arial,sans-serif;--ease-out:cubic-bezier(.2,.8,.2,1);--ease-spring:cubic-bezier(.2,.75,.25,1)}
 @font-face{font-family:Montserrat;src:url('assets/Montserrat_400Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:Montserrat;src:url('assets/Montserrat_700Bold.ttf') format('truetype');font-weight:700;font-display:swap}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Montserrat,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-family:Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .nav-item,.outline,.link-btn,.card,.check-item,.brand-mark,.avatar{transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out),box-shadow 150ms var(--ease-out),transform 150ms var(--ease-spring)}
 .nav-item{position:relative}.nav-item.active{transform:translateX(2px)}.nav-item:active,.outline:active,.link-btn:active{transform:scale(.975)}
 .card{transition:box-shadow 160ms var(--ease-out),border-color 160ms var(--ease-out),transform 160ms var(--ease-spring)}@media(hover:hover){.card:hover{transform:translateY(-1px);box-shadow:0 12px 32px #19364710;border-color:#d6e4e9}}
@@ -27,7 +27,7 @@ button,a,input{ -webkit-tap-highlight-color:transparent }button:focus-visible,a:
 footer,.metric-value{color:#5f6e77}
 .command-option:hover,.command-option.selected{color:#12677b}
 body.command-open{overflow:hidden}
-body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Montserrat,Arial,sans-serif}
+body,.nav-item,.outline,.filter,.link-btn,.source-row input,.meta-field input{font-family:Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Arial,sans-serif}
 .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c8d6db transparent}.table-scroll .table{min-width:650px}
 @media(max-width:700px){.table-scroll .table{min-width:570px}.table-scroll{margin-right:-4px}}
 .nav-group-label{margin-top:12px;margin-bottom:1px;color:#778891}
