@@ -40,14 +40,14 @@ parser.feed(html)
 parser.close()
 
 assert "<title>Eunomia • HQ</title>" in html
-assert len(parser.views) == len(set(parser.views)) == 8
+assert len(parser.views) == len(set(parser.views)) == 7
 assert len(parser.ids) == len(set(parser.ids)), parser.ids
 assert {"commandLayer", "commandInput", "commandOptions", "app"} <= set(parser.ids)
 labels = set(re.findall(r"([a-z_]+):'[^']*'", js.split("const labels={", 1)[1].split("};", 1)[0]))
 assert set(parser.views) == labels, (parser.views, labels)
 assert not parser.external_scripts
 assert 'rel="preload"' not in html
-assert '"Segoe UI",system-ui,Montserrat,Arial,sans-serif' in css
+assert 'Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Arial,sans-serif' in css
 for ref in parser.refs:
     if ref.startswith(("http:", "https:", "#")):
         continue
