@@ -7,15 +7,13 @@ For each report below, provide its **full URL from the new district's DOMO tenan
 | # | Exact source report | What the portal needs | Destination |
 |---:|---|---|---|
 | 1 | Sales Dashboard → Results by Employee Combined | Yesterday, WTD through yesterday, closed-day MTD, comparable prior month, verified active roster; Home District + Active filters | People & Performance |
-| 2 | Sales Dashboard → Leadership Table | District scope; Team grouping and Store grouping; Yesterday, WTD, MTD, comparable prior month | District Performance |
-| 3 | Store / Postpaid by Store | District; Today, MTD, then Today again; all in-scope store rows and refresh time | Sales & MSF Live |
-| 4 | Sales Dashboard → Sales by Hour drilldown | District/date range; all time intervals; native hour labels, signed net sales and line type | Sales Intelligence |
-| 5 | DM Team Performance → Health Scorecard | Native district/team performance and operations cards with actual labels/colors | District Performance |
-| 6 | Hourly dashboard → Sales by Hour | Today, district, exact in-scope store IDs | Sales & MSF Live |
-| 7 | Hourly dashboard → Postpaid by Employee | Today, district, active roster identity coverage | People & Performance |
-| 8 | Hourly dashboard → Prepaid Activations by Employee | Today, district, active roster identity coverage | People & Performance |
-| 9 | Chargeback by Chargeback Date → Postpaid RAW | District and approved carriers; completed-day range; export for aggregate-only processing | Sales Intelligence |
-| 10 | OSL learning → Learning by Employee | District + Active; table/export including open or overdue fields where available | Operations & Readiness |
+| 2 | Store / Postpaid by Store | District; Today, MTD, then Today again; all in-scope store rows and refresh time | Sales & MSF Live |
+| 3 | Sales Dashboard → Sales by Hour drilldown | District/date range; all time intervals; native hour labels, signed net sales and line type | Sales Intelligence |
+| 4 | DM Team Performance → Health Scorecard | Native district/team performance and operations cards with actual labels/colors | District Performance |
+| 5 | Hourly dashboard → Sales by Hour | Today, district, exact in-scope store IDs | Sales & MSF Live |
+| 6 | Hourly dashboard → Postpaid by Employee | Today, district, active roster identity coverage | People & Performance |
+| 7 | Hourly dashboard → Prepaid Activations by Employee | Today, district, active roster identity coverage | People & Performance |
+| 8 | Chargeback by Chargeback Date → Postpaid RAW | District and approved carriers; completed-day range; export for aggregate-only processing | Sales Intelligence |
 
 ### In addition to report URLs
 

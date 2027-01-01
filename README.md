@@ -25,7 +25,7 @@ Complete Cloudflare's sign-in in the browser window Wrangler opens. `whoami` sho
 
 ## What is built
 
-- Mission Control, District Performance, Sales & MSF Live, People & Performance, Sales Intelligence, Operations & Readiness, and Sources & Setup.
+- Mission Control, District Performance, Sales & MSF Live, People & Performance, Sales Intelligence, and Sources & Setup.
 - Pending states in place of made-up metrics.
 - Per-report source URL inventory and link-out buttons after a valid HTTP(S) URL is entered.
 - A persistent, plain-language Launch checklist covering project separation, DOMO reports, first-snapshot validation, Cloudflare hosting/security, and final checks.
