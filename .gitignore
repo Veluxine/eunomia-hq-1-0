@@ -1,0 +1,8 @@
+.DS_Store
+.wrangler/
+.dev.vars
+.env
+.env.*
+config.local.json
+district-config.local.json
+Eunomia-HQ-1.0-cloudflare-upload.zip
