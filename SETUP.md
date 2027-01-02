@@ -120,17 +120,19 @@ HQ needs a protected read route for those approved fields. The request must use 
 
 Because HQ cannot reach a Mac-only service reliably, Automation should send an outbound HTTPS update when engagement changes and optionally retry from its next launch. Send aggregate counts by district/team/store and reporting date, plus `generatedAt`, `sourceVersion`, and an idempotency key. Do not include customer names, phone numbers, line/order IDs, credentials, or raw event logs.
 
-HQ should expose a separate authenticated ingest route and store the latest accepted engagement snapshot separately from Domo report snapshots. Validate District 103, schema version, freshness, row limits, allowed metric names, and duplicate keys. Keep a small audit record with receipt time and source version. A failed update remains queued in Automation for retry; repeating a successful update must not double-count it.
+HQ now exposes `POST /api/automation/engagement` for the app's outbound update and `GET /api/automation/engagement` for the HQ page to refresh the latest snapshot. The POST route uses the separate Cloudflare secret `AUTOMATION_BRIDGE_TOKEN`; it does not accept the Gmail bridge token or browser Access cookie. It accepts version 1 snapshots with `districtId: "103"`, an ISO business date, `generatedAt`, a stable `snapshotId`, and at most 200 aggregate `rows`. Each row has `scope` (`district`, `team`, or `store`), optional stable `teamId`/`storeId`, and numeric `metrics`. It rejects other districts, extra row fields, invalid values and stale snapshots; repeating the current `snapshotId` is idempotent. The GET route is protected by Cloudflare Access. The Sources & Setup page has **Check for update** to read and show the latest stored engagement snapshot. The endpoint remains inactive for app writes until the dedicated secret is configured and Automation has its outbound client.
+
+Direction 1 still depends on the exact store/MSF source being available in HQ. The next route should expose only the reconciled, approved District 103 daily store/flip summary to Automation, using the same dedicated service credential. It must not be built on unverified Domo links or reinterpret the employee feed as store totals.
 
 ### Build and reconciliation sequence
 
 1. Confirm where Automation runs when it is expected to sync (Mac app only, or a hosted service) and identify its existing source of MSF/store flips and engagement totals.
 2. Map those exact source fields to the payload above and record sample values for one store and one business date. Do not infer metric definitions from the UI labels.
-3. Add versioned, service-authenticated routes in HQ, plus dedicated Cloudflare secrets. Keep them separate from `GMAIL_BRIDGE_TOKEN` and browser Access.
+3. Configure `AUTOMATION_BRIDGE_TOKEN` as a Cloudflare Worker secret and add the matching outbound client in Automation. Keep it separate from `GMAIL_BRIDGE_TOKEN` and browser Access.
 4. Add an outbound client and retry queue in Automation. Use HTTPS, idempotency keys, bounded retries, and visible last-sync state.
 5. Reconcile one District 103 day against the existing Automation and HQ values before enabling recurring sync. Then expand to all 18 stores and add engagement summaries.
 
-No Automation data routes or credentials are configured yet. The field names above are a proposed contract, not an active integration. The request to "pull" engagement is implemented as Automation pushing an aggregate snapshot because a Mac-only app cannot be polled reliably from the hosted HQ Worker.
+No Automation data route or credential is configured yet. The engagement receive route and HQ refresh control are implemented, but the Mac app still needs its outbound client and the Cloudflare secret before data can appear. The request to "pull" engagement is implemented as HQ reading the latest securely received aggregate snapshot; Automation pushes updates because a Mac-only app cannot be polled reliably from the hosted HQ Worker.
 
 ## Source semantics to confirm
 

@@ -3,6 +3,7 @@ import { summarizeEmployeeCsv } from './employee-csv.js';
 const SOURCE_KEY = 'portal-source-links:v1';
 const EMPLOYEE_KEY = 'employee-summary:v1';
 const EMPLOYEE_PREFIX = `${EMPLOYEE_KEY}:`;
+const AUTOMATION_ENGAGEMENT_KEY = 'automation-engagement:v1';
 const SOURCE_IDS = new Set([
   'employee', 'store', 'hourly_drill', 'health', 'hourly_dashboard',
   'postpaid_employee', 'prepaid_employee', 'raw', 'leadership'
@@ -100,10 +101,65 @@ function validLinks(value) {
   return links;
 }
 
+function validateEngagementSnapshot(body, district) {
+  if (!body || body.schemaVersion !== 1 || body.districtId !== district) return null;
+  if (typeof body.snapshotId !== 'string' || !/^[a-zA-Z0-9._:-]{8,120}$/.test(body.snapshotId)) return null;
+  if (typeof body.businessDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.businessDate)) return null;
+  if (typeof body.generatedAt !== 'string' || !Number.isFinite(Date.parse(body.generatedAt))) return null;
+  if (!Array.isArray(body.rows) || body.rows.length > 200) return null;
+  const rows = [];
+  for (const row of body.rows) {
+    if (!row || !['district', 'team', 'store'].includes(row.scope)) return null;
+    if (Object.keys(row).some(key => !['scope', 'teamId', 'storeId', 'metrics'].includes(key))) return null;
+    if (row.scope === 'team' && (typeof row.teamId !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(row.teamId))) return null;
+    if (row.scope === 'store' && (typeof row.storeId !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(row.storeId))) return null;
+    if (row.teamId !== undefined && (typeof row.teamId !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(row.teamId))) return null;
+    if (row.storeId !== undefined && (typeof row.storeId !== 'string' || !/^[A-Za-z0-9_-]{1,24}$/.test(row.storeId))) return null;
+    if (!row.metrics || typeof row.metrics !== 'object' || Array.isArray(row.metrics)) return null;
+    const metrics = Object.entries(row.metrics);
+    if (!metrics.length || metrics.length > 24 || metrics.some(([key, value]) => !/^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(key) || typeof value !== 'number' || !Number.isFinite(value))) return null;
+    rows.push({ scope: row.scope, ...(row.teamId ? { teamId: row.teamId } : {}), ...(row.storeId ? { storeId: row.storeId } : {}), metrics: Object.fromEntries(metrics) });
+  }
+  return {
+    schemaVersion: 1,
+    districtId: district,
+    snapshotId: body.snapshotId,
+    businessDate: body.businessDate,
+    generatedAt: new Date(body.generatedAt).toISOString(),
+    sourceVersion: typeof body.sourceVersion === 'string' ? body.sourceVersion.slice(0, 80) : 'unspecified',
+    rows,
+    receivedAt: new Date().toISOString()
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/automation/engagement') {
+      if (!env.SOURCE_LINKS || !env.HQ_DISTRICT_ID) return json({ error: 'cloud_storage_not_configured' }, 503);
+      if (request.method === 'GET') {
+        if (!await isAuthorized(request, env)) return json({ error: 'cloud_access_required' }, 403);
+        return json({ snapshot: await env.SOURCE_LINKS.get(AUTOMATION_ENGAGEMENT_KEY, 'json') });
+      }
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      const authorization = request.headers.get('authorization') || '';
+      if (!env.AUTOMATION_BRIDGE_TOKEN || authorization !== `Bearer ${env.AUTOMATION_BRIDGE_TOKEN}`) return json({ error: 'automation_auth_required' }, 403);
+      if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({ error: 'invalid_content_type' }, 415);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 64_000) return json({ error: 'request_too_large' }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: 'invalid_json' }, 400); }
+      const snapshot = validateEngagementSnapshot(body, env.HQ_DISTRICT_ID);
+      if (!snapshot) return json({ error: 'invalid_engagement_snapshot' }, 400);
+      const existing = await env.SOURCE_LINKS.get(AUTOMATION_ENGAGEMENT_KEY, 'json');
+      if (existing?.snapshotId === snapshot.snapshotId) return json({ ok: true, duplicate: true, receivedAt: existing.receivedAt });
+      if (existing && Date.parse(snapshot.generatedAt) < Date.parse(existing.generatedAt)) return json({ error: 'stale_snapshot' }, 409);
+      await env.SOURCE_LINKS.put(AUTOMATION_ENGAGEMENT_KEY, JSON.stringify(snapshot));
+      return json({ ok: true, snapshotId: snapshot.snapshotId, receivedAt: snapshot.receivedAt });
+    }
     if (url.pathname === '/api/gmail-ingest') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
       const auth = request.headers.get('authorization') || '';
