@@ -53,6 +53,15 @@ function rounded(value) {
   return Math.round(value * 100) / 100;
 }
 
+function yesterdayInNewYork(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(now);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const date = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) - 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+}
+
 export function summarizeEmployeeCsv(text, district, period) {
   if (!/^\d{1,8}$/.test(district)) throw new Error('invalid_district');
   if (!period || period.length > 80 || /[<>\r\n]/.test(period)) throw new Error('invalid_period');
@@ -107,9 +116,12 @@ export function summarizeEmployeeCsv(text, district, period) {
   const closeRate = attemptsTotal > 0 ? rounded((totals.Postpaid || 0) / attemptsTotal * 100) : null;
   employees.sort((a, b) => (b.metrics.Postpaid || 0) - (a.metrics.Postpaid || 0) || (b.metrics.Transactions || 0) - (a.metrics.Transactions || 0) || a.name.localeCompare(b.name));
 
+  const importedAt = new Date();
   return {
     source: 'Results by Employee Combined', district, period,
-    importedAt: new Date().toISOString(), reportRows: employees.length, totalRows: rows.length,
+    importedAt: importedAt.toISOString(),
+    ...(period.trim().toLowerCase() === 'yesterday' ? { reportDate: yesterdayInNewYork(importedAt) } : {}),
+    reportRows: employees.length, totalRows: rows.length,
     totals: totalsRounded,
     filledRows,
     closeRate,

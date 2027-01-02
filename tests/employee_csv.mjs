@@ -13,6 +13,8 @@ assert.equal(snapshot.employees[0].name, 'Jane Doe');
 assert.equal(snapshot.employees[0].employeeId, '1001');
 assert.equal(snapshot.employees[0].closeRate, 50);
 assert.equal(snapshot.employees[0].tenure, '120 + Days');
+assert.match(snapshot.reportDate, /^\d{4}-\d{2}-\d{2}$/);
+assert.equal(snapshot.employees[1].category, 'Part Time');
 assert.deepEqual(snapshot.teams, [{ team: '103A', rows: 2, postpaid: 2, prepaid: 4, transactions: 10 }]);
 assert.throws(() => summarizeEmployeeCsv(csv, '105', 'Yesterday'), /district_not_in_file/);
 assert.throws(() => summarizeEmployeeCsv(csv, '103', ''), /invalid_period/);

@@ -154,3 +154,27 @@ body.domo-open{overflow:hidden}
 /* Employee report heatmap and export controls */
 .leaderboard-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.leaderboard-table{min-width:1760px;border-collapse:separate;border-spacing:0 2px;font-size:10px}.leaderboard-table th{padding:9px 8px;border-bottom:2px solid #d7e5e8}.leaderboard-table td{padding:8px 9px;border-bottom:1px solid #cad8dc;background:#f8fafb}.leaderboard-table tbody tr:nth-child(even) td:not(.heat-cell){background:#edf3f5}.leaderboard-table tbody tr:hover td:not(.heat-cell){background:#e2f4f7}.leaderboard-table td:nth-child(2){min-width:210px}.leaderboard-table td:nth-child(2) strong{font-weight:700}.leaderboard-table .rank-cell{border-left:3px solid #17b4ce;font-size:11px}.leaderboard-table .heat-cell{min-width:65px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border-left:2px solid #fff;border-right:2px solid #fff}.leaderboard-table .heat-low{background:#f17469;color:#622620}.leaderboard-table .heat-mid{background:#f4d95a;color:#544600}.leaderboard-table .heat-high{background:#a5e76d;color:#193d1a}.leaderboard-table .heat-na{background:#f1f3f4;color:#66737a}.tenure-pill.tenure-new{background:#a9eafa;color:#14596b}.tenure-pill.tenure-early{background:#c5edf5;color:#205665}.tenure-pill.tenure-ramp{background:#dceef1;color:#37545b}.tenure-pill.tenure-seasoned{background:#e8edef;color:#43535a}.tenure-pill.tenure-veteran{background:#d6dde0;color:#34444a}.heat-legend{display:flex;align-items:center;gap:16px;padding:10px 2px 0;color:#586a72;font-size:9px;flex-wrap:wrap}.heat-legend span{display:inline-flex;align-items:center;gap:5px}.heat-legend small{margin-left:auto;color:#77868d}.heat-dot{display:inline-block;width:10px;height:10px;border-radius:3px}.heat-dot.low{background:#f17469}.heat-dot.mid{background:#f4d95a}.heat-dot.high{background:#a5e76d}.export-image{white-space:nowrap}
 @media(max-width:700px){.leaderboard-actions{justify-content:flex-start}.heat-legend small{margin-left:0}.leaderboard-table{min-width:1760px}}
+/* District report board: stronger cell contrast and explicit thresholds. */
+.leaderboard-table{min-width:1680px;border-collapse:separate;border-spacing:0 2px;font-size:11px}
+.leaderboard-table th{padding:10px 9px;background:#d9f2f6;border-bottom:3px solid #19a9c0;color:#12363e}
+.leaderboard-table td{padding:9px 10px;border:1px solid #b9c8cc;white-space:nowrap}
+.leaderboard-table tbody tr:nth-child(even) td:not(.heat-cell):not(.employee-cell){background:#f0f3f4}
+.leaderboard-table td.employee-cell{min-width:230px;background:#dce2e4;font-weight:700;border-right:3px solid #9babb0}
+.leaderboard-table td.employee-cell small{display:block;margin-top:3px;color:#45565d;font-size:9px;font-weight:500}
+.leaderboard-table td.category-flag{background:#ef604e;color:#fff;font-weight:800}
+.leaderboard-table tr.employee-flag-red td.employee-cell{background:#e9655a;color:#fff}
+.leaderboard-table tr.employee-flag-red td.employee-cell small{color:#fff}
+.leaderboard-table tr.employee-flag-deep-red td.employee-cell{background:#ad2525;color:#fff}
+.leaderboard-table tr.employee-flag-deep-red td.employee-cell small{color:#fff}
+.leaderboard-table .heat-cell{min-width:66px;text-align:center;font-variant-numeric:tabular-nums;font-weight:800;border:2px solid #fff;box-shadow:inset 0 0 0 1px rgba(20,40,45,.12)}
+.leaderboard-table .heat-low{background:#ef7169;color:#59201b}
+.leaderboard-table .heat-mid{background:#f5d75e;color:#473a00}
+.leaderboard-table .heat-high{background:#9be36c;color:#163b16}
+.leaderboard-table .heat-bright-green{background:#32dc39;color:#073d0c}
+.leaderboard-table .heat-light-green{background:#a8e86b;color:#183c13}
+.leaderboard-table .heat-orange{background:#f49a36;color:#542b00}
+.leaderboard-table .heat-red{background:#ef604e;color:#fff}
+.leaderboard-table .heat-deep-red{background:#c63227;color:#fff}
+.leaderboard-table .heat-na{background:#e9edef;color:#66737a}
+.heat-dot.heat-red-dot{background:#e9655a}.heat-dot.heat-green-dot{background:#75d853}
+@media(max-width:700px){.leaderboard-table{min-width:1680px}}
