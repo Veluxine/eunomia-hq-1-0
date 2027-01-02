@@ -110,6 +110,12 @@ The TL Team Performance **Prepaid Activations by Employee** card is `758848282` 
 
 HQ and Eunomia Automation are separate applications. Use a small, versioned HTTPS data contract between them so either side can be changed without sharing a browser session, local database file, or Domo credential.
 
+### Automation fields confirmed from the local app
+
+The macOS project already has a narrow source type in `Shared/MSFPayoutView.swift`: `MSFStoreSales` contains `region`, `district`, `store`, `city`, `monthToDate`, and `today`; `MSFDomoSnapshot` adds `observedAt` and `pageTitle`. The live Domo reader returns these rows after a Today → Month to Date → Today stability check. The HQ client should filter to `district == "103"`, require the expected 18 stores and matching Today reads, then send only store IDs/labels, Today and MTD sales counts, business date, and observation time. It should leave tier payout amounts out until the current tier schedule is owner-verified.
+
+The app's durable Warriors history is `WarriorsMessageHistoryEntry` (`memberID`, `timestamp`, optional source ID). A privacy-limited engagement payload can join those IDs to the current roster's store field and send per-store message counts for a business date. `RosterMember` does not carry district or team IDs, so the first client must send District 103 only when the active district is explicitly confirmed and must not invent team attribution. Ops post/ping counters are current roster fields rather than a durable event ledger; include them only as clearly labeled point-in-time totals. Never upload the app's `state.json`, full roster, names, chat text, message IDs, or screenshots.
+
 ### Direction 1: HQ results into Automation
 
 Automation should make an outbound, read-only request to HQ when its district dashboard refreshes. This avoids exposing a listener on the Mac and works when the Mac is asleep between app sessions. The first payload should be limited to District 103 store/MSF and flip summaries:
