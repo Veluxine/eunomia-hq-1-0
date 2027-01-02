@@ -92,7 +92,7 @@ This uses Google Apps Script to check Gmail hourly. No email domain is needed. T
 
 Google time-driven triggers can run slightly later than the exact hour. The script tracks message IDs to avoid re-importing the same email. [Apps Script Gmail access](https://developers.google.com/apps-script/reference/gmail/gmail-app.html) · [Hourly triggers](https://developers.google.com/apps-script/reference/script/clock-trigger-builder.html)
 
-The hourly sales source is the **TL Team Performance app → Hourly Sales Dashboard**. Schedule the report from that app for District 103 and all 18 in-scope stores at :15 from 9:15 AM through 9:15 PM. The existing Gmail bridge only accepts Results by Employee Combined; HQ will not import hourly reports until the email bridge is extended with the exact hourly CSV columns and parser. Do not schedule the similarly named Sales by Hour drilldown as the hourly dashboard feed.
+The hourly sales source is the **TL Team Performance app → Hourly Sales Dashboard**. Schedule the report from that app for District 103 and all 18 in-scope stores at :15 from 9:15 AM through 9:15 PM. The existing Gmail bridge only accepts Results by Employee Combined; HQ will not import hourly reports until the email bridge is extended with the exact hourly CSV columns and parser. Do not schedule the similarly named Sales by Hour drilldown as the hourly dashboard feed. HQ also recognizes the old hourly source URL for the Sales by Hour card and replaces that saved `hourly_dashboard` link with the TL Team Performance app URL when it next loads with Access authorization; the separate Sales by Hour drilldown source slot is left alone.
 
 ## Source semantics to confirm
 
