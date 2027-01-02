@@ -2,6 +2,7 @@ import { summarizeEmployeeCsv } from './employee-csv.js';
 
 const SOURCE_KEY = 'portal-source-links:v1';
 const EMPLOYEE_KEY = 'employee-summary:v1';
+const EMPLOYEE_PREFIX = `${EMPLOYEE_KEY}:`;
 const SOURCE_IDS = new Set([
   'employee', 'store', 'hourly_drill', 'health', 'hourly_dashboard',
   'postpaid_employee', 'prepaid_employee', 'raw'
@@ -16,6 +17,28 @@ function json(body, status = 200) {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
   });
+}
+
+function periodKey(period) {
+  const slug = String(period).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+  return `${EMPLOYEE_PREFIX}${slug || 'unspecified'}`;
+}
+
+async function storeSnapshot(kv, snapshot) {
+  await Promise.all([
+    kv.put(EMPLOYEE_KEY, JSON.stringify(snapshot)),
+    kv.put(periodKey(snapshot.period), JSON.stringify(snapshot))
+  ]);
+}
+
+async function readSnapshots(kv) {
+  const listed = await kv.list({ prefix: EMPLOYEE_PREFIX, limit: 50 });
+  const snapshots = {};
+  for (const item of listed.keys) {
+    const snapshot = await kv.get(item.name, 'json');
+    if (snapshot) snapshots[snapshot.period] = snapshot;
+  }
+  return { snapshot: await kv.get(EMPLOYEE_KEY, 'json'), snapshots };
 }
 
 function decodeBase64Url(value) {
@@ -95,13 +118,14 @@ export default {
         body = JSON.parse(raw);
       } catch { return json({ error: 'invalid_json' }, 400); }
       if (!body || typeof body.csv !== 'string' || body.csv.length > 2_000_000 || typeof body.messageId !== 'string' || typeof body.subject !== 'string') return json({ error: 'invalid_import' }, 400);
+      const period = typeof body.period === 'string' && body.period.trim() ? body.period.trim() : 'Domo report';
       let snapshot;
-      try { snapshot = summarizeEmployeeCsv(body.csv, env.HQ_DISTRICT_ID, `Gmail report · ${new Date().toISOString()}`); }
+      try { snapshot = summarizeEmployeeCsv(body.csv, env.HQ_DISTRICT_ID, period); }
       catch { return json({ error: 'wrong_report_columns_or_district' }, 400); }
       snapshot.delivery = 'gmail';
       snapshot.subject = body.subject.slice(0, 180);
       snapshot.messageId = body.messageId.slice(0, 180);
-      await env.SOURCE_LINKS.put(EMPLOYEE_KEY, JSON.stringify(snapshot));
+      await storeSnapshot(env.SOURCE_LINKS, snapshot);
       return json({ ok: true, rows: snapshot.reportRows });
     }
     if (!['/api/source-links', '/api/employee-summary'].includes(url.pathname)) return json({ error: 'not_found' }, 404);
@@ -110,7 +134,7 @@ export default {
     if (!await isAuthorized(request, env)) return json({ error: 'cloud_access_required' }, 403);
 
     if (url.pathname === '/api/employee-summary') {
-      if (request.method === 'GET') return json({ snapshot: await env.SOURCE_LINKS.get(EMPLOYEE_KEY, 'json') });
+      if (request.method === 'GET') return json(await readSnapshots(env.SOURCE_LINKS));
       if (request.headers.get('origin') !== url.origin) return json({ error: 'wrong_origin' }, 403);
       const type = request.headers.get('content-type') || '';
       if (!type.startsWith('application/json')) return json({ error: 'invalid_content_type' }, 415);
@@ -125,7 +149,7 @@ export default {
       let snapshot;
       try { snapshot = summarizeEmployeeCsv(body.csv, body.district.trim(), body.period.trim()); }
       catch (error) { return json({ error: error.message || 'invalid_import' }, 400); }
-      await env.SOURCE_LINKS.put(EMPLOYEE_KEY, JSON.stringify(snapshot));
+      await storeSnapshot(env.SOURCE_LINKS, snapshot);
       return json({ ok: true, snapshot });
     }
 
