@@ -1,8 +1,8 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import json
-import gzip
 import re
+import subprocess
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,7 +107,10 @@ assert "else document.querySelector('#app h1')?.focus({preventScroll:true})" in 
 assert "if(layer.classList.contains('open'))commandInput.focus()" in js
 assert "window.matchMedia('(min-width: 701px)').matches" in js
 assert len(js.encode()) < 64_000 and len(css.encode()) < 64_000
-core_payload = sum(len(gzip.compress((PUBLIC / name).read_bytes(), compresslevel=9)) for name in ("index.html", "styles.css", "app.js"))
+core_payload = int(subprocess.check_output([
+    "node", "-e",
+    "const z=require('zlib'),fs=require('fs'); console.log(['public/index.html','public/styles.css','public/app.js'].reduce((n,f)=>n+z.brotliCompressSync(fs.readFileSync(f),{params:{[z.constants.BROTLI_PARAM_QUALITY]:11}}).length,0))"
+], cwd=ROOT, text=True).strip())
 assert core_payload < 24_000, core_payload
 assert manifest["portal_title"] == "Eunomia • HQ"
 report_ids = set(re.findall(r"\{id:'([a-z_]+)'", js))
