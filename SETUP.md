@@ -45,7 +45,7 @@ The project contains `wrangler.jsonc`, naming a Worker `eunomia-hq`, serving `pu
 3. Run `npx wrangler whoami` and check that it names the intended account.
 4. Tell me Wrangler is connected. I can then continue changing these source files and deploy when you request it.
 
-The GitHub connection can deploy commits automatically. The approved DOMO data connector and first verified snapshot are still required before the portal can display real results.
+The GitHub connection can deploy commits automatically. The CSV importer can display a District 103 snapshot after an authorized user uploads it. Automatic DOMO delivery and the other source reports still need to be connected.
 
 ### Pick or change the `workers.dev` address
 
@@ -82,6 +82,6 @@ For Store / Postpaid by Store, Today values must be stable across repeat reads; 
 
 ## Current limitations
 
-The portal auto-saves links locally and includes a Cloudflare Worker API for shared storage. Cross-device sync stays unavailable until the dedicated KV namespace and Access settings are configured. The portal still does not authenticate to DOMO, export, scrape, ingest, validate, or publish DOMO data. Production use requires the authorized connector, district-specific schema mapping, protected storage, server-side access control for the whole portal and data/API routes, and validation against a synthetic fixture plus a separately reconciled approved snapshot.
+The portal syncs source links through protected Cloudflare KV and can import a district-filtered employee CSV snapshot. It does not authenticate to DOMO, download the report, or refresh it automatically. The CSV lacks a source date and Active status, so the displayed snapshot needs independent reconciliation before anyone treats it as an official result. Other report views still need their own schemas and ingestion paths.
 
 The implementation guide mentions a separate Momentum dashboard source package (dashboard/, reader/, publisher/, employee-hub/). That code was not included in the provided workspace attachments, so none of its data pipeline or authentication behavior has been copied into this app.
