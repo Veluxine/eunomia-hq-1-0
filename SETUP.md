@@ -76,7 +76,7 @@ This path is user initiated. The embedded DOMO window and Safari download do not
 
 ### Connect Gmail for automatic employee CSV imports
 
-This uses Google Apps Script to check Gmail hourly. No email domain is needed. The script uses Gmail read-only access and sends only a matching `Results by Employee Combined.csv` to HQ. The Worker filters to District 103 and stores aggregate/team totals only. It does not modify or delete messages. Other reports still need their own verified CSV schemas.
+This uses Google Apps Script to check Gmail hourly. No email domain is needed. The script uses Gmail read-only access and sends only a matching `Results by Employee Combined.csv` to HQ. The Worker filters to District 103 and stores the filtered employee rows plus summaries in protected KV; it does not store the original CSV attachment. It does not modify or delete messages. Other reports still need their own verified CSV schemas.
 
 1. In Cloudflare, open **Workers & Pages → eunomia-hq → Settings → Variables and Secrets**. Add secret `GMAIL_BRIDGE_TOKEN` with a long random value generated privately. Do not put it in Git or send it in chat.
 2. In **Zero Trust → Access → Applications**, add a path-specific application for `https://eunomia-hq.tdulney912.workers.dev/api/gmail-ingest`. Add a **Bypass** policy for this exact path. The Worker still requires the `GMAIL_BRIDGE_TOKEN` bearer value. Keep the rest of HQ behind its current Access app.
@@ -93,6 +93,44 @@ This uses Google Apps Script to check Gmail hourly. No email domain is needed. T
 Google time-driven triggers can run slightly later than the exact hour. The script tracks message IDs to avoid re-importing the same email. [Apps Script Gmail access](https://developers.google.com/apps-script/reference/gmail/gmail-app.html) · [Hourly triggers](https://developers.google.com/apps-script/reference/script/clock-trigger-builder.html)
 
 The hourly sales source is the **TL Team Performance app → Hourly Sales Dashboard**. Schedule the report from that app for District 103 and all 18 in-scope stores at :15 from 9:15 AM through 9:15 PM. The existing Gmail bridge only accepts Results by Employee Combined; HQ will not import hourly reports until the email bridge is extended with the exact hourly CSV columns and parser. Do not schedule the similarly named Sales by Hour drilldown as the hourly dashboard feed. HQ also recognizes the old hourly source URL for the Sales by Hour card and replaces that saved `hourly_dashboard` link with the TL Team Performance app URL when it next loads with Access authorization; the separate Sales by Hour drilldown source slot is left alone.
+
+### Verified District 103 hourly scope
+
+The TL Team Performance app is app `1152179087`, page `1419693143`. Its **Sales by Hour** card is `154946326` and reads the `WM_Actual_Postgres_Hourly` dataset. That dataset has a `storenumber` field but no district field, so the scheduled export must preserve the app's District 103 store selection (or explicitly select the same stores on the card):
+
+`1623 Wilkes Barre`, `1884 Dickson City`, `1959 Middletown`, `2024 Tunkhannock`, `2064 Milford`, `2104 Newburgh`, `2286 Centereach`, `2365 Mount Pocono`, `2368 East Stroudsburg`, `2480 Honesdale`, `2543 Pittston`, `2547 Monticello`, `2604 Newton`, `2637 Monroe`, `4276 Taylor`, `4570 Napanoch`, `5202 Commack`, `5295 Farmingdale`.
+
+The app's District 103 filter returned these 18 stores. At 1:40 AM ET on January 2, 2027, the card showed no rows for Today; do not treat that overnight empty range as a verified zero. The previously configured hourly schedules point to the separate Sales by Hour card `597943500`; they are not the TL Team Performance source and still need to be migrated after the new card's store scope is verified.
+
+## Eunomia Automation integration plan
+
+HQ and Eunomia Automation are separate applications. Use a small, versioned HTTPS data contract between them so either side can be changed without sharing a browser session, local database file, or Domo credential.
+
+### Direction 1: HQ results into Automation
+
+Automation should make an outbound, read-only request to HQ when its district dashboard refreshes. This avoids exposing a listener on the Mac and works when the Mac is asleep between app sessions. The first payload should be limited to District 103 store/MSF and flip summaries:
+
+- `schemaVersion`, `districtId`, `businessDate`, `timezone`, `generatedAt`, `source`, and a stable `snapshotId`.
+- One row per store with stable store ID, store label, postpaid/prepaid totals, MSF inputs/outputs used by the existing Automation calculation, and the source refresh timestamp.
+- Validation status and explicit `pending`, `verified`, or `stale` state; missing data must not be turned into zero.
+
+HQ needs a protected read route for those approved fields. The request must use a dedicated service credential, not the browser's Access cookie. Cache by `snapshotId`, reject another district, and keep the existing Automation calculation as the authority until the mapped fields are reconciled against a real report.
+
+### Direction 2: Automation engagement into HQ
+
+Because HQ cannot reach a Mac-only service reliably, Automation should send an outbound HTTPS update when engagement changes and optionally retry from its next launch. Send aggregate counts by district/team/store and reporting date, plus `generatedAt`, `sourceVersion`, and an idempotency key. Do not include customer names, phone numbers, line/order IDs, credentials, or raw event logs.
+
+HQ should expose a separate authenticated ingest route and store the latest accepted engagement snapshot separately from Domo report snapshots. Validate District 103, schema version, freshness, row limits, allowed metric names, and duplicate keys. Keep a small audit record with receipt time and source version. A failed update remains queued in Automation for retry; repeating a successful update must not double-count it.
+
+### Build and reconciliation sequence
+
+1. Confirm where Automation runs when it is expected to sync (Mac app only, or a hosted service) and identify its existing source of MSF/store flips and engagement totals.
+2. Map those exact source fields to the payload above and record sample values for one store and one business date. Do not infer metric definitions from the UI labels.
+3. Add versioned, service-authenticated routes in HQ, plus dedicated Cloudflare secrets. Keep them separate from `GMAIL_BRIDGE_TOKEN` and browser Access.
+4. Add an outbound client and retry queue in Automation. Use HTTPS, idempotency keys, bounded retries, and visible last-sync state.
+5. Reconcile one District 103 day against the existing Automation and HQ values before enabling recurring sync. Then expand to all 18 stores and add engagement summaries.
+
+No Automation data routes or credentials are configured yet. The field names above are a proposed contract, not an active integration. The request to "pull" engagement is implemented as Automation pushing an aggregate snapshot because a Mac-only app cannot be polled reliably from the hosted HQ Worker.
 
 ## Source semantics to confirm
 
