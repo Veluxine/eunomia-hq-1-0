@@ -3,7 +3,7 @@ const reports=[
  {id:'store',group:'Sales & MSF Live',name:'Store / Postpaid by Store',purpose:'Today and MTD, including repeat Today reading for stability.',dest:'Stores · MSF · hourly opening',icon:'▥'},
  {id:'hourly_drill',group:'Sales Intelligence',name:'Sales by Hour drilldown',purpose:'All time intervals, native labels, date range, signed net sales, line type.',dest:'Add-a-Line · team opportunity · weekday history',icon:'◷'},
  {id:'health',group:'District Performance',name:'Health Scorecard',purpose:'Four native cards: district/team performance and operations.',dest:'Official health scorecard',icon:'◈'},
- {id:'hourly_dashboard',group:'Sales & MSF Live',name:'TL Team Performance · Hourly Sales Dashboard',purpose:'Postpaid by Store | Today; hourly source filtered to Region R1 with district/store columns preserved.',dest:'Regional hourly store view · close flips',icon:'◴'},
+ {id:'hourly_dashboard',group:'Sales & MSF Live',name:'TL Team Performance · Hourly Sales Dashboard',purpose:'App entry point for hourly reporting; store-postpaid totals come from the Postpaid by Store | Today card.',dest:'Hourly dashboard source link',icon:'◴'},
  {id:'postpaid_employee',group:'People & Performance',name:'Postpaid by Employee',purpose:'Today, verified active roster; native export when needed.',dest:'Current employee sales',icon:'▤'},
  {id:'prepaid_employee',group:'People & Performance',name:'Prepaid Activations by Employee',purpose:'Today, verified active roster; independently validated.',dest:'Current employee sales',icon:'▤'},
  {id:'raw',group:'Sales Intelligence',name:'WMUS Postpaid Data RAW',purpose:'District 103 application feed; distinct apps including cancellations. Exclude IMEI and order IDs.',dest:'Postpaid application intelligence · carrier/device retry',icon:'▤'},
@@ -11,8 +11,7 @@ const reports=[
 ];
 const feedPlan=[
  {name:'Results by Employee Combined',cadence:'Daily 8:00 AM · Yesterday + Month to Date',scope:'Home District 103 · separate People & Performance period tabs',key:'employee'},
- {name:'Postpaid by Store | Today · Hourly Sales Dashboard',cadence:'Every hour at :15 · 9:15 AM–9:15 PM',scope:'Region R1 · retain district/store columns for regional close-flip requests · card 275089167',key:'hourly_dashboard'},
- {name:'Store / Postpaid by Store',cadence:'Daily 9:00 AM opening update',scope:'District 103 · all 18 stores · Today and Month to Date',key:'store'},
+ {name:'Postpaid by Store | Today · hourly store totals',cadence:'Every hour at :15 · 9:15 AM–9:15 PM',scope:'Region R1 · store-postpaid totals only · retain district/store columns · card 275089167',key:'store'},
  {name:'Sales by Hour (Drill-Down)',cadence:'Daily 10:15 AM reference send',scope:'District 103 · all hours · signed Add-a-Line and Port Add-a-Line',key:'hourly_drill'},
  {name:'WMUS Postpaid Data RAW',cadence:'Daily 10:15 AM · retry/verification 10:45 AM',scope:'OSLDistrict 103 · distinct apps including cancellations · no IMEI/order IDs',key:'raw'},
  {name:'DM Team Performance · Health Scorecard',cadence:'Daily 12:30 PM reference send',scope:'District 103 · This Month and Overall · keep official Domo ranks',key:'health'}
