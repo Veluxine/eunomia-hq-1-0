@@ -75,6 +75,9 @@ export function summarizeEmployeeCsv(text, district, period) {
 
   for (const row of rows) {
     if (row[column['Home District']].trim() !== district) continue;
+    const hoursWorked = column['Hours Worked'] === undefined ? null : measure(cell(row, column, 'Hours Worked'));
+    const transactionCount = measure(cell(row, column, 'Transactions'));
+    if (hoursWorked === 0 && transactionCount === 0) continue;
     const employeeValue = cell(row, column, 'Employee').trim();
     const match = employeeValue.match(/^(\d{3,10})\s+(.+)$/);
     const employee = {

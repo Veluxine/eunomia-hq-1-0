@@ -79,7 +79,7 @@ function reportPeriod_(text) {
   return 'Domo report';
 }
 
-function installHourlyTrigger() {
+function installQuarterHourTrigger() {
   for (const trigger of ScriptApp.getProjectTriggers()) {
     if (trigger.getHandlerFunction() === 'syncDomoReports') {
       ScriptApp.deleteTrigger(trigger);
@@ -88,6 +88,6 @@ function installHourlyTrigger() {
 
   ScriptApp.newTrigger('syncDomoReports')
     .timeBased()
-    .everyHours(1)
+    .everyMinutes(15)
     .create();
 }
