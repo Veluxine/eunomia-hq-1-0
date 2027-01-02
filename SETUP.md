@@ -69,10 +69,10 @@ Do not create a public production deployment from the current starter as if it w
 
 1. Open **Sources & Setup → Import a DOMO CSV** in the deployed HQ Worker.
 2. Enter **Home District 103** and the period shown in DOMO, then choose a **Results by Employee Combined** CSV.
-3. Select **Import district totals**. HQ reads the company-wide file, filters to District 103, stores only totals and team summaries in the protected KV namespace, and discards the raw file and employee names.
+3. Select **Import district report**. HQ reads the company-wide file, filters to District 103, and stores the filtered employee rows and their summary in the protected KV namespace. The raw uploaded CSV is not stored.
 4. Check **Mission Control** and **People & Performance**. The import is a snapshot. This report has no date or Active status column, so HQ cannot independently verify the selected period or active roster.
 
-This path is user initiated. The embedded DOMO window and Safari download do not give HQ permission to read the CSV automatically. An hourly feed needs an approved upstream delivery mechanism.
+This path is user initiated. The embedded DOMO window and Safari download do not give HQ permission to read the CSV automatically. An hourly feed needs an approved upstream delivery mechanism. The employee summary API is protected by Cloudflare Access; the Gmail bridge endpoint separately requires the private bridge token.
 
 ### Connect Gmail for automatic employee CSV imports
 
@@ -88,7 +88,7 @@ This uses Google Apps Script to check Gmail hourly. No email domain is needed. T
    - `HQ_BRIDGE_TOKEN` = the same private token from Cloudflare
    - `DOMO_FROM` = the exact sender address shown on a DOMO report email
 7. Select `syncDomoReports` and click **Run** once to authorize Gmail read-only access and test a matching email. Then run `installHourlyTrigger` once to create the hourly check.
-8. Verify a successful import in HQ’s People & Performance view. If the first email isn’t present yet, wait for the first scheduled DOMO report, copy its exact From address into `DOMO_FROM`, then run the test again.
+8. Verify a successful import in HQ’s People & Performance view. If the first email isn’t present yet, wait for the first scheduled DOMO report, copy its exact From address into `DOMO_FROM`, then run the test again. The bridge stores District 103 employee IDs, names, team/store, job title, tenure, category and parsed report metrics so HQ can render the employee leaderboard. It does not store the original CSV attachment.
 
 Google time-driven triggers can run slightly later than the exact hour. The script tracks message IDs to avoid re-importing the same email. [Apps Script Gmail access](https://developers.google.com/apps-script/reference/gmail/gmail-app.html) · [Hourly triggers](https://developers.google.com/apps-script/reference/script/clock-trigger-builder.html)
 
