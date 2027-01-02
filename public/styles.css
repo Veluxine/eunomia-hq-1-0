@@ -176,5 +176,5 @@ body.domo-open{overflow:hidden}
 .leaderboard-table .heat-red{background:#ef604e;color:#fff}
 .leaderboard-table .heat-deep-red{background:#c63227;color:#fff}
 .leaderboard-table .heat-na{background:#e9edef;color:#66737a}
-.heat-dot.heat-red-dot{background:#e9655a}.heat-dot.heat-green-dot{background:#75d853}
+.heat-dot.heat-red-dot{background:#e9655a}.heat-dot.heat-green-dot{background:#2fdc35}.heat-dot.heat-light-green-dot{background:#a8e86b}.heat-dot.heat-orange-dot{background:#f49a36}.heat-dot.heat-deep-red-dot{background:#c63227}
 @media(max-width:700px){.leaderboard-table{min-width:1680px}}
