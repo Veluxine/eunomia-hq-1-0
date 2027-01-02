@@ -74,6 +74,10 @@ Do not create a public production deployment from the current starter as if it w
 
 This path is user initiated. The embedded DOMO window and Safari download do not give HQ permission to read the CSV automatically. An hourly feed needs an approved upstream delivery mechanism.
 
+### Receive the employee CSV from DOMO email
+
+The Worker now has an inbound email handler for one approved sender and one `Results by Employee Combined` CSV attachment. After Cloudflare exposes an inbound address for this Worker, configure the exact sender in `DOMO_REPORT_SENDERS` under Worker Settings → Variables and Secrets. Use a comma-separated exact sender allowlist. Until that value is configured, incoming mail is rejected. The handler filters to `HQ_DISTRICT_ID` (currently 103), stores only aggregate/team totals in KV, and discards the CSV contents. It does not ingest store, hourly or health-scorecard attachments yet; those need their own verified CSV schemas first.
+
 ## Source semantics to confirm
 
 Before importing anything, verify each report's title, tenant, dataset, district, dates, columns, scope and refresh time. Employee reports use Home District AND Active status. Official store/district totals retain legitimate historical sales even if the employee is no longer active. An absent report/row is pending, not zero. A blank numeric cell is only zero when the source row and scope are independently verified.

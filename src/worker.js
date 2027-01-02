@@ -1,4 +1,5 @@
 import { summarizeEmployeeCsv } from './employee-csv.js';
+import { receiveDomoReport } from './email-handler.js';
 
 const SOURCE_KEY = 'portal-source-links:v1';
 const EMPLOYEE_KEY = 'employee-summary:v1';
@@ -78,6 +79,9 @@ function validLinks(value) {
 }
 
 export default {
+  async email(message, env) {
+    await receiveDomoReport(message, env, summarizeEmployeeCsv);
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
