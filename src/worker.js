@@ -1,5 +1,4 @@
 import { summarizeEmployeeCsv } from './employee-csv.js';
-import { receiveDomoReport } from './email-handler.js';
 
 const SOURCE_KEY = 'portal-source-links:v1';
 const EMPLOYEE_KEY = 'employee-summary:v1';
@@ -79,12 +78,32 @@ function validLinks(value) {
 }
 
 export default {
-  async email(message, env) {
-    await receiveDomoReport(message, env, summarizeEmployeeCsv);
-  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/gmail-ingest') {
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      const auth = request.headers.get('authorization') || '';
+      const expected = env.GMAIL_BRIDGE_TOKEN || '';
+      if (!expected || auth !== `Bearer ${expected}`) return json({ error: 'bridge_auth_required' }, 403);
+      if (!env.SOURCE_LINKS || !env.HQ_DISTRICT_ID) return json({ error: 'cloud_storage_not_configured' }, 503);
+      if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({ error: 'invalid_content_type' }, 415);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 2_200_000) return json({ error: 'request_too_large' }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: 'invalid_json' }, 400); }
+      if (!body || typeof body.csv !== 'string' || body.csv.length > 2_000_000 || typeof body.messageId !== 'string' || typeof body.subject !== 'string') return json({ error: 'invalid_import' }, 400);
+      let snapshot;
+      try { snapshot = summarizeEmployeeCsv(body.csv, env.HQ_DISTRICT_ID, `Gmail report · ${new Date().toISOString()}`); }
+      catch { return json({ error: 'wrong_report_columns_or_district' }, 400); }
+      snapshot.delivery = 'gmail';
+      snapshot.subject = body.subject.slice(0, 180);
+      snapshot.messageId = body.messageId.slice(0, 180);
+      await env.SOURCE_LINKS.put(EMPLOYEE_KEY, JSON.stringify(snapshot));
+      return json({ ok: true, rows: snapshot.reportRows });
+    }
     if (!['/api/source-links', '/api/employee-summary'].includes(url.pathname)) return json({ error: 'not_found' }, 404);
     if (request.method !== 'GET' && !(url.pathname === '/api/source-links' && request.method === 'PUT') && !(url.pathname === '/api/employee-summary' && request.method === 'POST')) return json({ error: 'method_not_allowed' }, 405);
     if (!env.SOURCE_LINKS) return json({ error: 'cloud_storage_not_configured' }, 503);

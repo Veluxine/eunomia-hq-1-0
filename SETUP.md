@@ -74,9 +74,23 @@ Do not create a public production deployment from the current starter as if it w
 
 This path is user initiated. The embedded DOMO window and Safari download do not give HQ permission to read the CSV automatically. An hourly feed needs an approved upstream delivery mechanism.
 
-### Receive the employee CSV from DOMO email
+### Connect Gmail for automatic employee CSV imports
 
-The Worker now has an inbound email handler for one approved sender and one `Results by Employee Combined` CSV attachment. After Cloudflare exposes an inbound address for this Worker, configure the exact sender in `DOMO_REPORT_SENDERS` under Worker Settings → Variables and Secrets. Use a comma-separated exact sender allowlist. Until that value is configured, incoming mail is rejected. The handler filters to `HQ_DISTRICT_ID` (currently 103), stores only aggregate/team totals in KV, and discards the CSV contents. It does not ingest store, hourly or health-scorecard attachments yet; those need their own verified CSV schemas first.
+This uses Google Apps Script to check Gmail hourly. No email domain is needed. The script uses Gmail read-only access and sends only a matching `Results by Employee Combined.csv` to HQ. The Worker filters to District 103 and stores aggregate/team totals only. It does not modify or delete messages. Other reports still need their own verified CSV schemas.
+
+1. In Cloudflare, open **Workers & Pages → eunomia-hq → Settings → Variables and Secrets**. Add secret `GMAIL_BRIDGE_TOKEN` with a long random value generated privately. Do not put it in Git or send it in chat.
+2. In **Zero Trust → Access → Applications**, add a path-specific application for `https://eunomia-hq.tdulney912.workers.dev/api/gmail-ingest`. Add a **Bypass** policy for this exact path. The Worker still requires the `GMAIL_BRIDGE_TOKEN` bearer value. Keep the rest of HQ behind its current Access app.
+3. Go to <https://script.google.com> and create a project named **Eunomia HQ Gmail Bridge**.
+4. Open **Project Settings**, turn on **Show appsscript.json manifest file**. Replace its contents with `google-gmail-bridge/appsscript.json`. Add the **Gmail API** under **Services**.
+5. Replace `Code.gs` with `google-gmail-bridge/Code.gs`.
+6. Under **Project Settings → Script Properties**, add:
+   - `HQ_INGEST_URL` = `https://eunomia-hq.tdulney912.workers.dev/api/gmail-ingest`
+   - `HQ_BRIDGE_TOKEN` = the same private token from Cloudflare
+   - `DOMO_FROM` = the exact sender address shown on a DOMO report email
+7. Select `syncDomoReports` and click **Run** once to authorize Gmail read-only access and test a matching email. Then run `installHourlyTrigger` once to create the hourly check.
+8. Verify a successful import in HQ’s People & Performance view. If the first email isn’t present yet, wait for the first scheduled DOMO report, copy its exact From address into `DOMO_FROM`, then run the test again.
+
+Google time-driven triggers can run slightly later than the exact hour. The script tracks message IDs to avoid re-importing the same email. [Apps Script Gmail access](https://developers.google.com/apps-script/reference/gmail/gmail-app.html) · [Hourly triggers](https://developers.google.com/apps-script/reference/script/clock-trigger-builder.html)
 
 ## Source semantics to confirm
 

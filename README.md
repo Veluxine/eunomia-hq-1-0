@@ -35,6 +35,7 @@ npx wrangler whoami
 - White canvas, native Apple system fonts with Montserrat fallback, 140–160 ms compositor-friendly transitions, system Reduce Motion support, and a keyboard/touch-ready quick switcher with focus return.
 - Scheduling and Mobile Expert Baseline sections omitted as requested.
 - CSV import in Sources & Setup. The Worker filters by exact Home District, stores only aggregate totals and team summaries in protected KV, and discards the CSV and employee names. Mission Control and People & Performance show the imported snapshot with its scope and freshness labels.
+- Google Apps Script bridge in `google-gmail-bridge/` for hourly Gmail checks of DOMO employee CSVs. It requests Gmail read-only access, then sends only matching attachments through a secret-protected Worker endpoint. See the Gmail setup section in [SETUP.md](SETUP.md).
 
 Run `python3 tests/portal_smoke.py` and `node tests/employee_csv.mjs` to check the design wiring and CSV filtering. These do not measure actual device/network load time.
 
