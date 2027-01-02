@@ -192,3 +192,22 @@ body.domo-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.period-panel{animation:none}.period-tab{transition:none}}
 
 .automation-bridge-status{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #d7e4e7;border-radius:12px;background:#f7fafb;color:#50636a;font-size:12px}.automation-bridge-card .card-title small{display:block;margin-top:3px;color:var(--muted);font-size:9px;letter-spacing:.08em;font-weight:700}@media(max-width:700px){.automation-bridge-status{align-items:flex-start;flex-direction:column}}
+/* MTD and yesterday boards mirror the chosen report columns, with readable status and goal controls. */
+.leaderboard-report-table{min-width:1260px;table-layout:fixed}
+.leaderboard-report-table th,.leaderboard-report-table td{padding:8px 7px;white-space:nowrap}
+.leaderboard-report-table th:first-child,.leaderboard-report-table td:first-child{width:210px}
+.leaderboard-report-table td.employee-cell{background:#e2e6e8;text-align:left;white-space:normal}
+.leaderboard-report-table .employee-cell strong{display:block;color:#15252d;font-weight:700}
+.leaderboard-report-table .employee-cell small{display:block;margin-top:2px;color:#5b6b72;font-size:10px}
+.leaderboard-report-table tr.employee-flag-red .employee-cell strong{color:#9c2621}
+.leaderboard-report-table tr.employee-flag-deep-red .employee-cell strong{color:#761610}
+.leaderboard-report-table .status-cell{background:#e5e9eb;font-weight:650}
+.leaderboard-report-table .status-part-time{background:#ead9f2;color:#593166}
+.employee-goals-card{margin-top:14px}
+.employee-goals-table{min-width:560px}
+.employee-goals-table th:first-child{text-align:left}
+.employee-goals-table td,.employee-goals-table th{vertical-align:middle}
+.employee-goals-table td input{width:100%;min-width:92px;max-width:150px;padding:9px 10px;border:1px solid #d6dde2;border-radius:9px;background:#fff;color:#16252d;font:600 13px Montserrat,Arial,sans-serif;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+.employee-goals-table td input:focus{border-color:#0a9fbb;box-shadow:0 0 0 3px rgba(16,184,208,.16)}
+.employee-goals-table td input::-webkit-inner-spin-button,.employee-goals-table td input::-webkit-outer-spin-button{opacity:1}
+@media(max-width:700px){.leaderboard-report-table{min-width:1180px}.employee-goals-card .card-title{align-items:flex-start;gap:12px}.employee-goals-table td input{min-width:74px}}

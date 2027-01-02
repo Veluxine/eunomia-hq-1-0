@@ -4,6 +4,12 @@ const SOURCE_KEY = 'portal-source-links:v1';
 const EMPLOYEE_KEY = 'employee-summary:v1';
 const EMPLOYEE_PREFIX = `${EMPLOYEE_KEY}:`;
 const AUTOMATION_ENGAGEMENT_KEY = 'automation-engagement:v1';
+const EMPLOYEE_GOALS_KEY = 'employee-goals:v1';
+const EMPLOYEE_GOAL_METRICS = new Set([
+  'Hours Worked', 'Postpaid', 'Close Rate', 'BYOD', 'Prepaid', 'PrepaidWARP',
+  'Accessory Sales', 'Port Rate', 'Upgrade Rate', 'AutoPay Rate', 'Transactions',
+  'MPT', 'HPA', 'APS', 'Postpaid Trend'
+]);
 const SOURCE_IDS = new Set([
   'employee', 'store', 'hourly_drill', 'health', 'hourly_dashboard',
   'postpaid_employee', 'prepaid_employee', 'raw', 'leadership'
@@ -101,6 +107,23 @@ function validLinks(value) {
   return links;
 }
 
+function validEmployeeGoals(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || !value.metrics || typeof value.metrics !== 'object' || Array.isArray(value.metrics)) return null;
+  const metrics = {};
+  for (const [name, targets] of Object.entries(value.metrics)) {
+    if (!EMPLOYEE_GOAL_METRICS.has(name) || !targets || typeof targets !== 'object' || Array.isArray(targets)) return null;
+    const normalized = {};
+    for (const key of ['fullTime', 'partTime']) {
+      const target = targets[key];
+      if (target !== null && (typeof target !== 'number' || !Number.isFinite(target) || target < 0 || target > 1e9)) return null;
+      normalized[key] = target;
+    }
+    if (Object.keys(targets).some(key => !['fullTime', 'partTime'].includes(key))) return null;
+    metrics[name] = normalized;
+  }
+  return { schemaVersion: 1, metrics };
+}
+
 function validateEngagementSnapshot(body, district) {
   if (!body || body.schemaVersion !== 1 || body.districtId !== district) return null;
   if (typeof body.snapshotId !== 'string' || !/^[a-zA-Z0-9._:-]{8,120}$/.test(body.snapshotId)) return null;
@@ -136,6 +159,23 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/employee-goals') {
+      if (!env.SOURCE_LINKS) return json({ error: 'cloud_storage_not_configured' }, 503);
+      if (request.method !== 'GET' && request.method !== 'PUT') return json({ error: 'method_not_allowed' }, 405);
+      if (!await isAuthorized(request, env)) return json({ error: 'cloud_access_required' }, 403);
+      if (request.method === 'GET') return json({ goals: (await env.SOURCE_LINKS.get(EMPLOYEE_GOALS_KEY, 'json')) || { schemaVersion: 1, metrics: {} } });
+      if (!(request.headers.get('content-type') || '').startsWith('application/json')) return json({ error: 'invalid_content_type' }, 415);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 20_000) return json({ error: 'request_too_large' }, 413);
+        body = JSON.parse(raw);
+      } catch { return json({ error: 'invalid_json' }, 400); }
+      const goals = validEmployeeGoals(body);
+      if (!goals) return json({ error: 'invalid_employee_goals' }, 400);
+      await env.SOURCE_LINKS.put(EMPLOYEE_GOALS_KEY, JSON.stringify(goals));
+      return json({ ok: true, goals });
+    }
     if (url.pathname === '/api/automation/engagement') {
       if (!env.SOURCE_LINKS || !env.HQ_DISTRICT_ID) return json({ error: 'cloud_storage_not_configured' }, 503);
       if (request.method === 'GET') {
