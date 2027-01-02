@@ -15,7 +15,8 @@ function syncDomoReports() {
 
   // Keep a week of history available so a temporary bridge outage does not lose a report.
   const threads = GmailApp.search('newer_than:7d has:attachment filename:csv', 0, 100);
-  const processed = JSON.parse(props.getProperty('PROCESSED_IDS') || '[]');
+  // V2 intentionally replays the latest eligible report after the employee schema upgrade.
+  const processed = JSON.parse(props.getProperty('PROCESSED_IDS_V2') || '[]');
   const processedSet = new Set(processed);
 
   for (const thread of threads) {
@@ -66,7 +67,7 @@ function syncDomoReports() {
     }
   }
 
-  props.setProperty('PROCESSED_IDS', JSON.stringify([...processedSet].slice(-150)));
+  props.setProperty('PROCESSED_IDS_V2', JSON.stringify([...processedSet].slice(-150)));
 }
 
 function reportPeriod_(text) {

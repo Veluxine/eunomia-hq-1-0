@@ -5,7 +5,7 @@ const EMPLOYEE_KEY = 'employee-summary:v1';
 const EMPLOYEE_PREFIX = `${EMPLOYEE_KEY}:`;
 const SOURCE_IDS = new Set([
   'employee', 'store', 'hourly_drill', 'health', 'hourly_dashboard',
-  'postpaid_employee', 'prepaid_employee', 'raw'
+  'postpaid_employee', 'prepaid_employee', 'raw', 'leadership'
 ]);
 
 let cachedKeys;
