@@ -11,8 +11,8 @@ const reports=[
 ];
 const feedPlan=[
  {name:'Results by Employee Combined',cadence:'Daily 8:00 AM · Yesterday; 8:15 AM · Month to Date',scope:'Home District 103 · employee name, tenure and sales metrics',key:'employee'},
- {name:'TL Team Performance · Hourly Sales Dashboard',cadence:'Every hour at :15 · 9:15 AM–9:15 PM',scope:'District 103 · all 18 stores · hourly source app: TL Team Performance',key:'hourly_dashboard'},
- {name:'Hourly Sales · Postpaid by Store',cadence:'Daily 9:00 AM opening update',scope:'District 103 · all stores · Today and Month to Date',key:'store'},
+ {name:'Postpaid by Store | Today · Hourly Sales Dashboard',cadence:'Every hour at :15 · 9:15 AM–9:15 PM',scope:'District 103 · all 18 stores · card 275089167; schedule filter and CSV mapping still to verify',key:'hourly_dashboard'},
+ {name:'Store / Postpaid by Store',cadence:'Daily 9:00 AM opening update',scope:'District 103 · all 18 stores · Today and Month to Date',key:'store'},
  {name:'Sales by Hour (Drill-Down)',cadence:'Daily 10:15 AM reference send',scope:'District 103 · all hours · signed Add-a-Line and Port Add-a-Line',key:'hourly_drill'},
  {name:'WMUS Postpaid Data RAW',cadence:'Daily 10:15 AM · retry/verification 10:45 AM',scope:'OSLDistrict 103 · distinct apps including cancellations · no IMEI/order IDs',key:'raw'},
  {name:'DM Team Performance · Health Scorecard',cadence:'Daily 12:30 PM reference send',scope:'District 103 · This Month and Overall · keep official Domo ranks',key:'health'}
