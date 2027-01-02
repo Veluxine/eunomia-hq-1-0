@@ -3,7 +3,7 @@ const reports=[
  {id:'store',group:'Sales & MSF Live',name:'Store / Postpaid by Store',purpose:'Today and MTD, including repeat Today reading for stability.',dest:'Stores · MSF · hourly opening',icon:'▥'},
  {id:'hourly_drill',group:'Sales Intelligence',name:'Sales by Hour drilldown',purpose:'All time intervals, native labels, date range, signed net sales, line type.',dest:'Add-a-Line · team opportunity · weekday history',icon:'◷'},
  {id:'health',group:'District Performance',name:'Health Scorecard',purpose:'Four native cards: district/team performance and operations.',dest:'Official health scorecard',icon:'◈'},
- {id:'hourly_dashboard',group:'Sales & MSF Live',name:'Hourly dashboard · Sales by Hour',purpose:'Today, district, exact in-scope store IDs.',dest:'Hourly sales by store/team',icon:'◴'},
+ {id:'hourly_dashboard',group:'Sales & MSF Live',name:'TL Team Performance · Hourly Sales Dashboard',purpose:'Today, District 103, all 18 in-scope stores; hourly report source is the TL Team Performance app.',dest:'Hourly sales by store/team',icon:'◴'},
  {id:'postpaid_employee',group:'People & Performance',name:'Postpaid by Employee',purpose:'Today, verified active roster; native export when needed.',dest:'Current employee sales',icon:'▤'},
  {id:'prepaid_employee',group:'People & Performance',name:'Prepaid Activations by Employee',purpose:'Today, verified active roster; independently validated.',dest:'Current employee sales',icon:'▤'},
  {id:'raw',group:'Sales Intelligence',name:'WMUS Postpaid Data RAW',purpose:'District 103 application feed; distinct apps including cancellations. Exclude IMEI and order IDs.',dest:'Postpaid application intelligence · carrier/device retry',icon:'▤'},
@@ -11,7 +11,7 @@ const reports=[
 ];
 const feedPlan=[
  {name:'Results by Employee Combined',cadence:'Daily 8:00 AM · Yesterday; 8:15 AM · Month to Date',scope:'Home District 103 · employee name, tenure and sales metrics',key:'employee'},
- {name:'Hourly Sales Dashboard',cadence:'Every hour at :15 · 12:15 PM–9:15 PM reference cadence',scope:'District 103 · all 18 stores · active employee IDs',key:'hourly_dashboard'},
+ {name:'TL Team Performance · Hourly Sales Dashboard',cadence:'Every hour at :15 · 9:15 AM–9:15 PM',scope:'District 103 · all 18 stores · hourly source app: TL Team Performance',key:'hourly_dashboard'},
  {name:'Hourly Sales · Postpaid by Store',cadence:'Daily 9:00 AM opening update',scope:'District 103 · all stores · Today and Month to Date',key:'store'},
  {name:'Sales by Hour (Drill-Down)',cadence:'Daily 10:15 AM reference send',scope:'District 103 · all hours · signed Add-a-Line and Port Add-a-Line',key:'hourly_drill'},
  {name:'WMUS Postpaid Data RAW',cadence:'Daily 10:15 AM · retry/verification 10:45 AM',scope:'OSLDistrict 103 · distinct apps including cancellations · no IMEI/order IDs',key:'raw'},

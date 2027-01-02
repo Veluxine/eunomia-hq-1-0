@@ -10,7 +10,7 @@ For each active report below, provide its **full URL from the new district's DOM
 | 2 | Store / Postpaid by Store | District; Today, MTD, then Today again; all in-scope store rows and refresh time | Sales & MSF Live |
 | 3 | Sales Dashboard → Sales by Hour drilldown | District/date range; all time intervals; native hour labels, signed net sales and line type | Sales Intelligence |
 | 4 | DM Team Performance → Health Scorecard | Native district/team performance and operations cards with actual labels/colors | District Performance |
-| 5 | Hourly dashboard → Sales by Hour | Today, district, exact in-scope store IDs | Sales & MSF Live |
+| 5 | TL Team Performance app → Hourly Sales Dashboard | Today, District 103, all 18 in-scope stores | Sales & MSF Live |
 | 6 | Hourly dashboard → Postpaid by Employee | Today, district, active roster identity coverage | People & Performance |
 | 7 | Hourly dashboard → Prepaid Activations by Employee | Today, district, active roster identity coverage | People & Performance |
 
@@ -91,6 +91,8 @@ This uses Google Apps Script to check Gmail hourly. No email domain is needed. T
 8. Verify a successful import in HQ’s People & Performance view. If the first email isn’t present yet, wait for the first scheduled DOMO report, copy its exact From address into `DOMO_FROM`, then run the test again.
 
 Google time-driven triggers can run slightly later than the exact hour. The script tracks message IDs to avoid re-importing the same email. [Apps Script Gmail access](https://developers.google.com/apps-script/reference/gmail/gmail-app.html) · [Hourly triggers](https://developers.google.com/apps-script/reference/script/clock-trigger-builder.html)
+
+The hourly sales source is the **TL Team Performance app → Hourly Sales Dashboard**. Schedule the report from that app for District 103 and all 18 in-scope stores at :15 from 9:15 AM through 9:15 PM. The existing Gmail bridge only accepts Results by Employee Combined; HQ will not import hourly reports until the email bridge is extended with the exact hourly CSV columns and parser. Do not schedule the similarly named Sales by Hour drilldown as the hourly dashboard feed.
 
 ## Source semantics to confirm
 
