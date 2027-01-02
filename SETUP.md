@@ -108,13 +108,15 @@ The TL Team Performance **Prepaid Activations by Employee** card is `758848282` 
 
 ## Eunomia Automation integration plan
 
+The implementation handoff for the separate Automation Codex session is in [`AUTOMATION-HQ-INTEGRATION-HANDOFF.md`](AUTOMATION-HQ-INTEGRATION-HANDOFF.md). It records the verified app fields, current Worker contract, outbound store-summary route still needed, and privacy-safe acceptance checks.
+
 HQ and Eunomia Automation are separate applications. Use a small, versioned HTTPS data contract between them so either side can be changed without sharing a browser session, local database file, or Domo credential.
 
 ### Automation fields confirmed from the local app
 
 The macOS project already has a narrow source type in `Shared/MSFPayoutView.swift`: `MSFStoreSales` contains `region`, `district`, `store`, `city`, `monthToDate`, and `today`; `MSFDomoSnapshot` adds `observedAt` and `pageTitle`. The live Domo reader returns these rows after a Today → Month to Date → Today stability check. The HQ client should filter to `district == "103"`, require the expected 18 stores and matching Today reads, then send only store IDs/labels, Today and MTD sales counts, business date, and observation time. It should leave tier payout amounts out until the current tier schedule is owner-verified.
 
-The app's durable Warriors history is `WarriorsMessageHistoryEntry` (`memberID`, `timestamp`, optional source ID). A privacy-limited engagement payload can join those IDs to the current roster's store field and send per-store message counts for a business date. `RosterMember` does not carry district or team IDs, so the first client must send District 103 only when the active district is explicitly confirmed and must not invent team attribution. Ops post/ping counters are current roster fields rather than a durable event ledger; include them only as clearly labeled point-in-time totals. Never upload the app's `state.json`, full roster, names, chat text, message IDs, or screenshots.
+The app tracks chat engagement in separate channels: `.warriorsPost`, `.opsMessage`, and `.opsPing` activity kinds, plus the durable `WarriorsMessageHistoryEntry` ledger (`memberID`, `timestamp`, optional source ID). The client should reduce these to per-store daily counts for Warriors posts, Ops posts, and Ops pings received, with `generatedAt` and the business date. It can join ledger member IDs to the roster's store field locally, then discard the IDs before sending. `RosterMember` does not carry district or team IDs, so the first client must send District 103 only when that district is explicitly confirmed and must not invent team attribution. Ops counters are point-in-time fields rather than a durable event ledger; send them only with that label and use the durable activity records for date-specific history. Never upload the app's `state.json`, full roster, names, chat text/fingerprints, message IDs, or screenshots.
 
 ### Direction 1: HQ results into Automation
 
